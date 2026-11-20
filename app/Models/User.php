@@ -30,12 +30,32 @@ class User extends Authenticatable
     use HasFactory, Notifiable, SoftDeletes;
 
     /**
-     * Ensure newly created users always default to the client role when omitted.
+     * The model's default attribute values.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => UserRole::CLIENT->value,
+        'is_active' => true,
+    ];
+
+    /**
+     * Ensure newly created or updated users default to client and keep role_id synced.
      */
     protected static function booted(): void
     {
-        static::creating(function (User $user): void {
+        static::saving(function (User $user): void {
             $user->role ??= UserRole::CLIENT;
+            $user->is_active ??= true;
+
+            if ($user->isDirty('role') || $user->role_id === null) {
+                $roleSlug = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
+                $roleId = Role::where('slug', $roleSlug)->value('id');
+
+                if ($roleId !== null) {
+                    $user->role_id = $roleId;
+                }
+            }
         });
     }
 

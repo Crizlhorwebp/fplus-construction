@@ -11,7 +11,7 @@
             </div>
 
             <span class="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
-                {{ auth()->user()->role->label() }}
+                {{ auth()->user()->role?->label() ?? 'Administrator' }}
             </span>
         </div>
     </x-slot>

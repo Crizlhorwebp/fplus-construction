@@ -27,7 +27,7 @@ Make sure the following are installed on your development machine:
 
 1. **Clone the repository and switch to `develop`:**
    ```bash
-   git clone <REPOSITORY_URL> fplus-laravel
+   git clone https://github.com/Crizlhorwebp/fplus-construction.git fplus-laravel
    cd fplus-laravel
    git checkout develop
    ```

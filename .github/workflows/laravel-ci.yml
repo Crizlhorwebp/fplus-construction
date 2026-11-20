@@ -44,5 +44,8 @@ jobs:
           npm ci
           npm run build
 
+      - name: Check code style (Pint)
+        run: php vendor/bin/pint --test
+
       - name: Run test suite
         run: php artisan test

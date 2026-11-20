@@ -6,7 +6,7 @@
             </h2>
 
             <span class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                Role: {{ auth()->user()->role->label() }}
+                Role: {{ auth()->user()->role?->label() ?? 'Client' }}
             </span>
         </div>
     </x-slot>
