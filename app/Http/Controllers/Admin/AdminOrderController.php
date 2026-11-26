@@ -56,7 +56,9 @@ class AdminOrderController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.orders.index', $request->only('status'))
+            ->route('admin.orders.index', array_filter([
+                'status' => $request->input('status_filter'),
+            ]))
             ->with('admin_success', sprintf('Order #%d status updated to "%s".', $order->id, $validated['status']));
     }
 

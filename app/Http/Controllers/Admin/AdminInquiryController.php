@@ -40,7 +40,9 @@ class AdminInquiryController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.inquiries.index', $request->only('status'))
+            ->route('admin.inquiries.index', array_filter([
+                'status' => $request->input('status_filter'),
+            ]))
             ->with('admin_success', sprintf('Inquiry #INQ-%04d updated to "%s".', $inquiry->id, $inquiry->status));
     }
 }

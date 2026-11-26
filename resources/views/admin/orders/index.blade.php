@@ -71,6 +71,9 @@
                                         <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2">
                                             @csrf
                                             @method('PATCH')
+                                            @if ($activeStatus)
+                                                <input type="hidden" name="status_filter" value="{{ $activeStatus }}">
+                                            @endif
                                             <select name="status" class="rounded-md border-gray-300 text-xs shadow-sm focus:border-amber-500 focus:ring-amber-500">
                                                 @foreach ($statusOptions as $option)
                                                     <option value="{{ $option }}" @selected($currentDisplayStatus === $option)>
