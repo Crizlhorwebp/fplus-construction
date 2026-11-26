@@ -14,6 +14,8 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'name',
+    'first_name',
+    'last_name',
     'email',
     'password',
     'role',
@@ -21,6 +23,10 @@ use Illuminate\Notifications\Notifiable;
     'phone',
     'company_name',
     'address',
+    'billing_address_1',
+    'billing_city',
+    'billing_state',
+    'billing_postcode',
     'is_active',
 ])]
 #[Hidden(['password', 'remember_token'])]

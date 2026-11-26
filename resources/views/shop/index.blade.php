@@ -1,171 +1,177 @@
-<x-public-layout title="Materials Dispatch — F+ Construction">
-    @php
-        $cartCount = collect(session('cart', []))->sum('quantity');
-    @endphp
+@php
+    $shopUrl = route('shop.index');
+    $cartUrl = route('cart.index');
+    $checkoutUrl = route('checkout.index');
+    $cartCount = \App\Support\FplusCatalog::cartCount();
+@endphp
 
-    <section class="max-w-[1600px] mx-auto px-[5vw] pt-32 pb-20 border-b border-[var(--brand-line)]">
-        <div class="flex flex-wrap items-end justify-between gap-6 mb-10">
-            <div>
-                <div class="fx-table-sub">DIRECT YARD DISPATCH &middot; BRGY. ERMITA, DUMANGAS, ILOILO</div>
-                <h1 class="fx-display-title text-[clamp(2.4rem,5vw,4.5rem)] text-zinc-950">
-                    Construction <span style="color: var(--brand-primary);">Materials</span> Supply
-                </h1>
-                <p class="mt-3 max-w-2xl text-sm md:text-base text-zinc-600">
-                    ASTM-verified cement, screened river sand, and crushed quarry aggregates ready for direct batch delivery across Panay Island.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('cart.index') }}" class="fx-pill-btn">
-                    View Dispatch Cart
-                    @if ($cartCount > 0)
-                        <span class="ml-1.5 inline-flex items-center justify-center bg-white text-zinc-950 px-1.5 py-0.5 text-[10px] font-mono font-bold">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
-                    &rarr;
-                </a>
-                <a href="{{ route('services.index') }}#quote-form" class="fx-pill-btn secondary">Request Bulk Quote</a>
-            </div>
-        </div>
-
-        <!-- Category Filter & Search Bar -->
-        <div class="mb-10 border-2 border-zinc-900 bg-[#F2F1EC] p-4 md:p-5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <a
-                    href="{{ route('shop.index', array_filter(['search' => $search ?: null])) }}"
-                    class="px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-900 transition {{ ! $activeCategory ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-900 hover:bg-zinc-900 hover:text-white' }}"
-                >
-                    All Supplies
-                </a>
-
-                @foreach ($categories as $category)
-                    <a
-                        href="{{ route('shop.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}"
-                        class="px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-900 transition {{ $activeCategory === $category->slug ? 'bg-[#E60000] text-white border-[#E60000]' : 'bg-white text-zinc-900 hover:bg-zinc-900 hover:text-white' }}"
-                    >
-                        {{ $category->name }}
+<x-public-layout
+    title="Construction Supply & Engineering Catalog — F+ CONSTRUCTION"
+    description="Order ASTM-grade Portland Cement, Washed River Sand, Crushed Gravel 3/4, and book residential or commercial construction services online from F+ Construction Iloilo."
+    body-class="gw-shop-page archive post-type-archive post-type-archive-product woocommerce-shop woocommerce"
+>
+<main class="wp-block-group gw-shop-archive-section" style="padding-top:0;padding-bottom:80px">
+    <!-- HERO CHAPTER BAR -->
+    <div class="gw-subpage-hero gw-grid-bg" style="padding:48px 0 32px;">
+        <div class="gw-container">
+            <div class="gw-chapter-bar" style="margin-bottom:0;">
+                <div>
+                    <div class="gw-chapter-meta">
+                        <span class="gw-pulse-dot" aria-hidden="true"></span>
+                        <span>[ 02 / MATERIAL CATALOG &amp; AGGREGATES STOREFRONT ]</span>
+                        <span>·</span>
+                        <span>DIRECT ILOILO YARD DISPATCH · ASTM COMPLIANT</span>
+                    </div>
+                    <h1 class="gw-chapter-title" style="margin-top:6px;">Construction Supply &amp; Aggregates Catalog.</h1>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <a href="{{ $cartUrl }}" class="gw-cart-pill" style="padding:10px 18px;font-size:13px;" title="View Material Requisition Cart">
+                        <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                        <span>Requisition Cart</span>
+                        <span class="gw-cart-count" id="gw-shop-cart-badge">{{ $cartCount }}</span>
                     </a>
-                @endforeach
-            </div>
-
-            <form action="{{ route('shop.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
-                @if ($activeCategory)
-                    <input type="hidden" name="category" value="{{ $activeCategory }}" />
-                @endif
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search }}"
-                    placeholder="Search SKU or material..."
-                    class="w-full sm:w-64 border-2 border-zinc-900 bg-white px-3 py-1.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#E60000]"
-                />
-                <button
-                    type="submit"
-                    class="px-4 py-1.5 border-2 border-zinc-900 bg-zinc-900 text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#E60000] hover:border-[#E60000] transition"
-                >
-                    Filter
-                </button>
-                @if ($activeCategory || $search !== '')
-                    <a
-                        href="{{ route('shop.index') }}"
-                        class="px-3 py-1.5 font-mono text-xs font-bold uppercase underline text-zinc-700 hover:text-[#E60000]"
-                    >
-                        Reset
+                    <a href="{{ $checkoutUrl }}" class="gw-btn-amber" style="padding:10px 20px;font-size:13px;" title="Proceed directly to checkout">
+                        <span>Proceed to Checkout</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
-                @endif
-            </form>
-        </div>
-
-        @if ($products->isEmpty())
-            <div class="border-2 border-zinc-900 bg-white p-10 shadow-[6px_6px_0px_#0F0F0F]">
-                <p class="font-mono text-xs uppercase tracking-widest text-zinc-500">Catalog Query</p>
-                <h2 class="mt-2 text-2xl font-extrabold text-zinc-950">No construction materials matched your filter.</h2>
-                <p class="mt-2 text-sm text-zinc-600">Try clearing the category filter or searching for another material name or SKU.</p>
-                <div class="mt-6">
-                    <a href="{{ route('shop.index') }}" class="fx-pill-btn">Show All Materials &rarr;</a>
                 </div>
             </div>
-        @else
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                @foreach ($products as $product)
-                    @php
-                        $inStock = $product->stock_qty > 0;
-                        $lowStock = $product->stock_qty > 0 && $product->stock_qty <= 25;
-                    @endphp
+        </div>
+    </div>
 
-                    <article class="border-2 border-zinc-900 bg-white flex flex-col justify-between shadow-[6px_6px_0px_#0F0F0F]">
-                        <div>
-                            <div class="relative h-60 w-full overflow-hidden border-b-2 border-zinc-900 bg-[#F2F1EC]">
-                                <img
-                                    src="{{ $product->image_path ? asset($product->image_path) : asset('assets/materials/portland-cement.png') }}"
-                                    alt="{{ $product->name }}"
-                                    class="h-full w-full object-cover"
-                                />
-                                <span class="absolute top-3 right-3 border-2 border-zinc-900 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider {{ ! $inStock ? 'bg-[#E60000] text-white' : ($lowStock ? 'bg-amber-300 text-zinc-950' : 'bg-white text-zinc-950') }}">
-                                    {{ $product->stockStatus() }}@if ($inStock) ({{ $product->stock_qty }})@endif
-                                </span>
-                            </div>
-
-                            <div class="p-6">
-                                <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                                    <span>{{ $product->category?->name ?? 'General Supply' }}</span>
-                                    <span>{{ $product->sku }}</span>
-                                </div>
-                                <h2 class="mt-2 text-xl font-extrabold tracking-tight text-zinc-950">
-                                    {{ $product->name }}
-                                </h2>
-                                <p class="mt-2 text-sm text-zinc-600 leading-relaxed">
-                                    {{ $product->description }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="px-6 pb-6 pt-4 border-t border-zinc-200 space-y-4">
-                            <div class="flex items-baseline justify-between gap-4">
-                                <div>
-                                    <div class="text-2xl font-black font-mono text-[#E60000]">
-                                        &#8369;{{ number_format((float) $product->price, 2) }}
-                                    </div>
-                                    <div class="text-[11px] font-mono uppercase text-zinc-500">{{ $product->unit }}</div>
-                                </div>
-
-                                <a href="{{ route('home') }}#estimator" class="font-mono text-[11px] font-bold uppercase underline text-zinc-600 hover:text-[#E60000]">
-                                    BOQ Estimate
-                                </a>
-                            </div>
-
-                            @if ($inStock)
-                                <form action="{{ route('cart.add') }}" method="POST" class="flex items-center gap-2">
-                                    @csrf
-                                    <input type="hidden" name="product_id" value="{{ $product->id }}" />
-                                    <label for="qty-{{ $product->id }}" class="sr-only">Quantity</label>
-                                    <input
-                                        id="qty-{{ $product->id }}"
-                                        type="number"
-                                        name="quantity"
-                                        value="1"
-                                        min="1"
-                                        max="{{ $product->stock_qty }}"
-                                        class="w-20 border-2 border-zinc-900 bg-[#FBFBF9] px-2.5 py-2 font-mono text-sm font-bold text-zinc-950 focus:outline-none focus:border-[#E60000]"
-                                    />
-                                    <button type="submit" class="fx-pill-btn flex-1 justify-center">
-                                        Add to Cart &rarr;
-                                    </button>
-                                </form>
-                            @else
-                                <button
-                                    type="button"
-                                    disabled
-                                    class="w-full border-2 border-zinc-300 bg-zinc-100 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-zinc-400 cursor-not-allowed"
-                                >
-                                    Out of Stock
-                                </button>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
+    <div class="gw-container" style="margin-top:28px;">
+        <!-- Filter Bar -->
+        <div class="gw-filter-bar">
+            <div class="gw-filter-pills" role="tablist" aria-label="Filter Construction Supplies">
+                <button type="button" class="gw-filter-btn is-active" data-filter="all">All Materials ({{ count($products) }})</button>
+                <button type="button" class="gw-filter-btn" data-filter="cement">Portland Cement</button>
+                <button type="button" class="gw-filter-btn" data-filter="sand">Washed River Sand</button>
+                <button type="button" class="gw-filter-btn" data-filter="gravel">Crushed Gravel</button>
+                <button type="button" class="gw-filter-btn" data-filter="steel">Steel Rebar</button>
             </div>
-        @endif
-    </section>
+            <div style="font-family:var(--gw-font-mono);font-size:12px;color:var(--gw-text-muted);">
+                <i class="fas fa-truck-fast" style="color:var(--gw-amber);margin-right:6px;"></i>
+                Same-Day Dump Truck &amp; Pallet Dispatch Across Iloilo
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="gw-product-grid" id="gw-shop-products-grid">
+            @forelse ($products as $prod)
+                @php
+                    $pId = $prod['id'];
+                    $pName = $prod['name'];
+                    $pLink = route('products.show', $prod['slug']);
+                    $pInStock = $prod['in_stock'];
+                    $pSale = $prod['sale_price'];
+                    $pReg = $prod['regular_price'];
+                    $pOnSale = $pSale !== null && $pSale < $pReg;
+                    $imgUrl = asset($prod['image']);
+                    $isSteel = ! empty($prod['is_steel']);
+                    $imgStyle = $isSteel
+                        ? 'aspect-ratio:4/3;object-fit:contain;padding:14px;background:#0d0f14;'
+                        : 'aspect-ratio:4/3;object-fit:cover;';
+                    $desc = $prod['short_description']
+                        ?: \Illuminate\Support\Str::words(strip_tags((string) ($prod['description'] ?? '')), 18, '...')
+                        ?: 'PNS and ASTM certified construction materials for residential, commercial, and infrastructure engineering in Iloilo.';
+                @endphp
+
+                <article class="gw-product-card" data-category="{{ $prod['category'] }}">
+                    <a href="{{ $pLink }}" class="gw-product-thumb" aria-label="{{ $pName }}">
+                        @if ($pInStock)
+                            <span class="gw-stock-pill"><span class="gw-pulse-dot"></span> IN STOCK</span>
+                        @else
+                            <span class="gw-stock-pill" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.15);color:#f87171;">OUT OF STOCK</span>
+                        @endif
+
+                        @if ($pOnSale)
+                            <span class="gw-sale-pill">SALE</span>
+                        @endif
+
+                        <img src="{{ $imgUrl }}" alt="{{ $pName }}" loading="lazy" style="{{ $imgStyle }}" />
+                    </a>
+
+                    <div class="gw-product-content">
+                        <div>
+                            <div class="gw-product-cat">{{ $prod['category_label'] }} · ID #{{ $pId }}</div>
+                            <h3 class="gw-product-title">
+                                <a href="{{ $pLink }}">{{ $pName }}</a>
+                            </h3>
+                            <p class="gw-product-desc">{{ $desc }}</p>
+                        </div>
+
+                        <div class="gw-product-buybar">
+                            <div class="gw-price-box">
+                                @if ($pOnSale)
+                                    <span class="gw-price-current">₱{{ number_format((float) $pSale, 2) }}</span>
+                                    <span class="gw-price-old">₱{{ number_format((float) $pReg, 2) }}</span>
+                                @else
+                                    <span class="gw-price-current">₱{{ number_format((float) $pReg, 2) }}</span>
+                                @endif
+                            </div>
+
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                @if (($prod['product_type'] ?? 'simple') === 'simple' && $pInStock)
+                                    <a href="{{ $shopUrl }}?add-to-cart={{ $pId }}"
+                                       class="gw-add-cart-btn button product_type_simple add_to_cart_button ajax_add_to_cart"
+                                       data-product-id="{{ $pId }}"
+                                       data-product_id="{{ $pId }}"
+                                       data-product-name="{{ $pName }}"
+                                       data-quantity="1"
+                                       title="Add {{ $pName }} to Requisition Cart">
+                                        <i class="fas fa-plus" aria-hidden="true"></i>
+                                        <span>Add to Cart</span>
+                                    </a>
+
+                                    <a href="{{ $checkoutUrl }}?add-to-cart={{ $pId }}"
+                                       class="gw-buy-now-btn"
+                                       data-product-id="{{ $pId }}"
+                                       title="Purchase {{ $pName }} immediately &amp; proceed to checkout">
+                                        <i class="fas fa-bolt" aria-hidden="true"></i>
+                                        <span>Buy Now</span>
+                                    </a>
+                                @elseif (! $pInStock)
+                                    <button type="button" class="gw-btn-sm gw-btn-sm-ghost" disabled style="opacity:0.6;cursor:not-allowed;">
+                                        <i class="fas fa-ban"></i> Out of Stock
+                                    </button>
+                                @else
+                                    <a href="{{ $pLink }}" class="gw-btn-amber" style="padding:9px 16px;font-size:12.5px;font-weight:700;">
+                                        <span>View Options</span>
+                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div style="grid-column:1/-1;text-align:center;padding:60px 24px;background:#151821;border-radius:16px;">
+                    <i class="fas fa-cubes" style="font-size:2.5rem;color:var(--gw-amber);margin-bottom:12px;"></i>
+                    <h3 style="color:#fff;font-family:var(--gw-font-display);">No Construction Supplies Found</h3>
+                    <p style="color:var(--gw-text-muted);">Supplies are currently being restocked at our Dumangas Yard.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- Bottom Checkout Bar Prompt -->
+        <div class="gw-portal-card" style="margin-top:40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+            <div>
+                <div class="gw-chapter-meta" style="color:var(--gw-amber);margin-bottom:6px;">
+                    <span>[ READY FOR DUMP TRUCK &amp; PALLET DISPATCH ]</span>
+                </div>
+                <h3 style="margin:0;font-family:var(--gw-font-display);font-size:1.4rem;color:#fff;">Finished selecting materials?</h3>
+                <p style="margin:4px 0 0 0;color:var(--gw-text-muted);font-size:0.875rem;">Proceed directly to checkout to enter your Iloilo jobsite coordinates and select Cash on Delivery.</p>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <a href="{{ $cartUrl }}" class="gw-btn-ghost" style="padding:12px 20px;">
+                    <i class="fas fa-shopping-bag"></i> Review Cart
+                </a>
+                <a href="{{ $checkoutUrl }}" class="gw-btn-amber" style="padding:12px 24px;">
+                    <span>Proceed to Checkout</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
 </x-public-layout>

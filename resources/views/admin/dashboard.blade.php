@@ -10,9 +10,15 @@
                 </h2>
             </div>
 
-            <span class="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
-                {{ auth()->user()->role?->label() ?? 'Administrator' }}
-            </span>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('portal') }}"
+                   class="inline-flex items-center rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-amber-700 transition">
+                    Open Operations Console &rarr;
+                </a>
+                <span class="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+                    {{ auth()->user()->role?->label() ?? 'Administrator' }}
+                </span>
+            </div>
         </div>
     </x-slot>
 
