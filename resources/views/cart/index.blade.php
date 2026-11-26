@@ -1,35 +1,39 @@
+@php
+    $shopUrl = route('shop.index');
+    $checkoutUrl = route('checkout.index');
+    $cartCount = count($cartItems);
+@endphp
+
 <x-public-layout
-    title="Material Requisition Cart — F+ CONSTRUCTION"
-    description="Review your selected construction materials, cement, aggregates, steel rebar, and engineering services before dispatch."
-    body-class="woocommerce-cart"
-    :hide-dispatch="true"
+    title="Material Requisition &amp; Cart — F+ CONSTRUCTION"
+    description="Manage your construction materials and aggregates requisition cart before scheduling Iloilo dump truck dispatch."
+    body-class="gw-cart-page woocommerce-cart"
 >
-<section class="gw-cart-section">
-    <div class="gw-subpage-hero" style="padding:48px 0 36px;border-bottom:1px solid var(--gw-border);background:radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 55%);">
-        <div class="gw-container" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;">
+<main class="wp-block-group gw-cart-section" style="padding-top:48px;padding-bottom:80px">
+    <div class="gw-container">
+        <div class="gw-chapter-bar" style="margin-bottom:32px;">
             <div>
-                <div class="gw-section-eyebrow" style="margin-bottom:10px;">
-                    <i class="fas fa-shopping-bag" aria-hidden="true"></i> REQUISITION &amp; HAUL STAGING
+                <div class="gw-chapter-meta">
+                    <span>[ 07 / REQUISITION &amp; DISPATCH CART ]</span>
+                    <span>·</span>
+                    <span>ILOILO MATERIALS &amp; AGGREGATES</span>
                 </div>
-                <h1 class="gw-chapter-title" style="margin:0;">Material Requisition Cart</h1>
-                <p class="gw-section-desc" style="margin:10px 0 0;max-width:620px;">
-                    Adjust bag counts, aggregate tonnages, or steel bar quantities before scheduling yard pickup or Iloilo site dispatch.
-                </p>
+                <h1 class="gw-chapter-title" style="margin-top:6px;">Your Requisition Cart.</h1>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="{{ route('shop.index') }}" class="gw-btn-ghost">
-                    <i class="fas fa-store" aria-hidden="true"></i>
-                    <span>Material Store</span>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <a href="{{ $shopUrl }}" class="gw-btn-ghost" style="padding:10px 18px;font-size:13px;">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Continue Shopping</span>
                 </a>
-                <a href="{{ route('portal') }}" class="gw-btn-ghost">
-                    <i class="fas fa-user-circle" aria-hidden="true"></i>
-                    <span>Client Portal</span>
-                </a>
+                @if ($cartCount > 0)
+                    <a href="{{ $checkoutUrl }}" class="gw-btn-amber" style="padding:10px 22px;font-size:13px;" title="Proceed to Checkout and schedule truck dispatch">
+                        <span>Proceed to Checkout</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                @endif
             </div>
         </div>
-    </div>
 
-    <div class="gw-container" style="padding-top:44px;padding-bottom:84px;">
         @if ($errors->any())
             <div class="woocommerce-error" role="alert">
                 {{ $errors->first() }}
@@ -40,5 +44,5 @@
             @include('cart.partials.table', ['cartItems' => $cartItems, 'cartTotal' => $cartTotal])
         </div>
     </div>
-</section>
+</main>
 </x-public-layout>

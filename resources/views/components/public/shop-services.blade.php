@@ -23,7 +23,7 @@
         <div class="gw-chapter-meta">
           <span>[ 02 / MATERIAL SHOP &amp; AGGREGATES ]</span>
           <span>·</span>
-          <span>DIRECT ILOILO YARD DISPATCH · LIVE STOREFRONT</span>
+          <span>DIRECT ILOILO YARD DISPATCH · WOOCOMMERCE LIVE</span>
         </div>
         <h2 class="gw-chapter-title">Construction Supply &amp; Aggregates.</h2>
       </div>
@@ -164,7 +164,7 @@
 
       <!-- Product ID 112: Deformed Steel Bar 16mm x 6m Grade 40 -->
       <article class="gw-product-card" data-category="steel">
-        <a href="{{ $steelUrl }}" class="gw-product-thumb" aria-label="Deformed Steelbar 16mm x 6m Grade 40">
+        <a href="{{ $shopUrl }}" class="gw-product-thumb" aria-label="Deformed Steelbar 16mm x 6m Grade 40">
           <span class="gw-stock-pill"><span class="gw-pulse-dot"></span> IN STOCK</span>
           <img src="{{ $imgSteel }}" alt="Deformed Steelbar 16mm x 6m Grade 40" loading="lazy" style="aspect-ratio:4/3;object-fit:contain;padding:14px;background:#0d0f14;" />
         </a>
@@ -172,7 +172,7 @@
           <div>
             <div class="gw-product-cat">STRUCTURAL STEEL · ID #112</div>
             <h3 class="gw-product-title">
-              <a href="{{ $steelUrl }}">Deformed Steel Bar 16mm x 6m (Grade 40)</a>
+              <a href="{{ $shopUrl }}">Deformed Steel Bar 16mm x 6m (Grade 40)</a>
             </h3>
             <p class="gw-product-desc">
               PNS 49 certified high-tensile hot-rolled ribbed rebar engineered for reinforced concrete columns, tie beams, and seismic foundations.

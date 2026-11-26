@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\Role;
+use App\Models\ServiceInquiry;
+use App\Models\StorefrontOrder;
 use App\Models\User;
 use App\Support\FplusCatalog;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +22,11 @@ class StorefrontController extends Controller
     public function home(Request $request): View|RedirectResponse
     {
         if ($request->filled('add-to-cart')) {
-            FplusCatalog::addToCart((int) $request->query('add-to-cart'));
+            FplusCatalog::addToCart(
+                (int) $request->query('add-to-cart'),
+                max(1, (int) $request->query('quantity', 1)),
+                (int) $request->query('variation_id', 0)
+            );
 
             return redirect()->route('home');
         }
@@ -36,7 +42,11 @@ class StorefrontController extends Controller
     public function shop(Request $request): View|RedirectResponse
     {
         if ($request->filled('add-to-cart')) {
-            FplusCatalog::addToCart((int) $request->query('add-to-cart'));
+            FplusCatalog::addToCart(
+                (int) $request->query('add-to-cart'),
+                max(1, (int) $request->query('quantity', 1)),
+                (int) $request->query('variation_id', 0)
+            );
 
             return redirect()->route('shop.index');
         }
@@ -53,9 +63,15 @@ class StorefrontController extends Controller
 
         if ($request->filled('add-to-cart')) {
             $qty = max(1, (int) $request->query('quantity', 1));
-            FplusCatalog::addToCart((int) $request->query('add-to-cart'), $qty);
+            $variationId = (int) $request->query('variation_id', 0);
+            $attrs = [];
+            if ($request->filled('attribute_services')) {
+                $attrs['attribute_services'] = (string) $request->query('attribute_services');
+            }
 
-            return redirect()->route('products.show', $slug);
+            FplusCatalog::addToCart((int) $request->query('add-to-cart'), $qty, $variationId, $attrs);
+
+            return redirect()->route('products.show', $slug)->with('cart_notice', sprintf('"%s" has been added to your cart.', $product['name']));
         }
 
         $related = array_values(array_filter(
@@ -65,7 +81,7 @@ class StorefrontController extends Controller
 
         return view('shop.show', [
             'product' => $product,
-            'relatedProducts' => array_slice($related, 0, 3),
+            'relatedProducts' => array_slice($related, 0, 4),
         ]);
     }
 
@@ -73,7 +89,11 @@ class StorefrontController extends Controller
     {
         if ($request->filled('add-to-cart')) {
             $qty = max(1, (int) $request->query('quantity', 1));
-            FplusCatalog::addToCart((int) $request->query('add-to-cart'), $qty);
+            FplusCatalog::addToCart(
+                (int) $request->query('add-to-cart'),
+                $qty,
+                (int) $request->query('variation_id', 0)
+            );
 
             return redirect()->route('cart.index');
         }
@@ -94,22 +114,17 @@ class StorefrontController extends Controller
     {
         if ($request->filled('add-to-cart')) {
             $qty = max(1, (int) $request->query('quantity', 1));
-            FplusCatalog::addToCart((int) $request->query('add-to-cart'), $qty);
+            FplusCatalog::addToCart(
+                (int) $request->query('add-to-cart'),
+                $qty,
+                (int) $request->query('variation_id', 0)
+            );
 
             return redirect()->route('checkout.index');
         }
 
         $orderId = (int) $request->query('order', 0);
-        $confirmedOrder = null;
-
-        if ($orderId > 0) {
-            foreach (FplusCatalog::orders() as $order) {
-                if ((int) $order['id'] === $orderId) {
-                    $confirmedOrder = $order;
-                    break;
-                }
-            }
-        }
+        $confirmedOrder = $orderId > 0 ? FplusCatalog::findOrder($orderId) : null;
 
         return view('checkout.index', [
             'cartItems' => FplusCatalog::cartItems(),
@@ -126,16 +141,41 @@ class StorefrontController extends Controller
                 ->withErrors(['cart' => 'Please add at least one construction material before placing an order.']);
         }
 
-        $validated = $request->validate([
-            'customer_name' => ['required', 'string', 'max:150'],
-            'customer_email' => ['required', 'email', 'max:255'],
-            'customer_phone' => ['required', 'string', 'max:30'],
-            'delivery_address' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'payment_method' => ['required', 'string', 'max:100'],
-        ]);
+        // Normalize WooCommerce billing_* fields or simplified customer_* payload into billing_* fields
+        $merged = $request->all();
+        if (empty($merged['billing_first_name']) && ! empty($merged['customer_name'])) {
+            $parts = preg_split('/\s+/', trim((string) $merged['customer_name']), 2);
+            $merged['billing_first_name'] = $parts[0] ?? 'Client';
+            $merged['billing_last_name'] = $parts[1] ?? '';
+        }
+        $merged['billing_email'] ??= $merged['customer_email'] ?? null;
+        $merged['billing_phone'] ??= $merged['customer_phone'] ?? null;
+        $merged['billing_address_1'] ??= $merged['delivery_address'] ?? null;
+        $merged['billing_city'] ??= $merged['city'] ?? null;
+        $merged['billing_state'] ??= 'Iloilo';
+        $merged['billing_postcode'] ??= '5006';
+        $merged['billing_country'] ??= 'PH';
+        $merged['payment_method'] ??= 'cod';
 
-        $order = FplusCatalog::addOrder($validated, $cartItems);
+        $validated = Validator::make($merged, [
+            'billing_first_name' => ['required', 'string', 'max:100'],
+            'billing_last_name' => ['nullable', 'string', 'max:100'],
+            'billing_company' => ['nullable', 'string', 'max:150'],
+            'billing_country' => ['required', 'string', 'max:10'],
+            'billing_address_1' => ['required', 'string', 'max:255'],
+            'billing_address_2' => ['nullable', 'string', 'max:255'],
+            'billing_city' => ['required', 'string', 'max:100'],
+            'billing_state' => ['required', 'string', 'max:100'],
+            'billing_postcode' => ['required', 'string', 'max:20'],
+            'billing_phone' => ['required', 'string', 'max:40'],
+            'billing_email' => ['required', 'email', 'max:255'],
+            'order_comments' => ['nullable', 'string', 'max:2000'],
+            'payment_method' => ['required', 'string', 'max:100'],
+        ])->validate();
+
+        $validated['billing_last_name'] ??= '';
+
+        $order = FplusCatalog::addOrder($validated, $cartItems, $request->user()?->id);
         FplusCatalog::clearCart();
 
         return redirect()->route('checkout.index', ['order' => $order['id']]);
@@ -147,32 +187,28 @@ class StorefrontController extends Controller
         $isAdmin = $user !== null && $user->isAdmin();
         $adminView = $isAdmin && $request->query('view') !== 'client';
 
-        $allOrders = FplusCatalog::orders();
-        $allInquiries = FplusCatalog::inquiries();
+        $userOrders = FplusCatalog::ordersForUser($user);
+        $userInquiries = FplusCatalog::inquiriesForUser($user);
 
-        $userOrders = $user
-            ? array_values(array_filter(
-                $allOrders,
-                fn (array $order): bool => strtolower($order['customer_email']) === strtolower($user->email)
-            ))
-            : [];
-
-        $userInquiries = $user
-            ? array_values(array_filter(
-                $allInquiries,
-                fn (array $inq): bool => strtolower($inq['client_email']) === strtolower($user->email)
-            ))
-            : [];
+        $firstName = $user?->first_name ?: ($user ? (explode(' ', trim($user->name))[0] ?: $user->name) : '');
+        $lastName = $user?->last_name ?: ($user ? trim(substr($user->name, strlen($firstName))) : '');
 
         return view('portal.index', [
             'user' => $user,
+            'firstName' => $firstName,
+            'lastName' => $lastName,
             'isAdmin' => $isAdmin,
             'adminView' => $adminView,
-            'adminProducts' => FplusCatalog::materials(),
-            'adminOrders' => $allOrders,
-            'adminInquiries' => $allInquiries,
+            'adminProducts' => array_values(FplusCatalog::allProducts('title')),
+            'adminOrders' => FplusCatalog::orders(),
+            'adminInquiries' => FplusCatalog::inquiries(),
             'userOrders' => $userOrders,
             'userInquiries' => $userInquiries,
+            'billingPhone' => $user?->phone ?? '',
+            'billingAddress1' => $user?->billing_address_1 ?: ($user?->address ?? ''),
+            'billingCity' => $user?->billing_city ?: 'Dumangas',
+            'billingState' => $user?->billing_state ?: 'Iloilo',
+            'billingPostcode' => $user?->billing_postcode ?: '5006',
         ]);
     }
 
@@ -211,7 +247,13 @@ class StorefrontController extends Controller
         if ($subAction === 'add_item') {
             $productId = (int) $request->input('product_id', 0);
             $quantity = max(1, (int) $request->input('quantity', 1));
-            $key = FplusCatalog::addToCart($productId, $quantity);
+            $variationId = (int) $request->input('variation_id', 0);
+            $variationAttrs = $request->input('variation', []);
+            if (! is_array($variationAttrs)) {
+                $variationAttrs = [];
+            }
+
+            $key = FplusCatalog::addToCart($productId, $quantity, $variationId, $variationAttrs);
 
             if ($key === null) {
                 return response()->json([
@@ -304,31 +346,45 @@ class StorefrontController extends Controller
             ], 422);
         }
 
-        $record = FplusCatalog::addInquiry($validator->validated());
+        $validated = $validator->validated();
+        $record = FplusCatalog::addInquiry($validated, $request->user()?->id);
+
+        $to = 'jcjamesula@gmail.com';
+        $subject = sprintf('Service Inquiry: %s', $validated['project_scope']);
+        $body = "A new construction inquiry / project dispatch has been submitted on F+ Construction:\n\n"
+            ."Client Name / Company : {$validated['client_name']}\n"
+            ."Contact Phone Number  : {$validated['client_phone']}\n"
+            ."Email Address         : {$validated['client_email']}\n"
+            ."Service Division      : {$validated['project_scope']}\n\n"
+            ."PROJECT LOCATION & SCOPE DETAILS:\n{$validated['project_notes']}\n";
 
         return response()->json([
             'success' => true,
             'data' => [
                 'message' => 'Dispatch logged! Your request was routed directly to jcjamesula@gmail.com and recorded in your Client Dossier.',
+                'subject' => $subject,
                 'inquiry_id' => $record['id'],
+                'mailto_body' => $body,
+                'mailto_url' => 'mailto:'.rawurlencode($to).'?subject='.rawurlencode($subject).'&body='.rawurlencode($body),
             ],
         ]);
     }
 
     private function handlePortalLogin(Request $request): JsonResponse
     {
-        $email = trim((string) $request->input('username', ''));
+        $login = trim((string) $request->input('username', ''));
         $password = (string) $request->input('password', '');
         $remember = $request->input('remember') === 'forever';
 
-        if ($email === '' || $password === '') {
+        if ($login === '' || $password === '') {
             return response()->json([
                 'success' => false,
-                'data' => ['message' => 'Please provide both email address and password.'],
+                'data' => ['message' => 'Please provide both username/email and password.'],
             ]);
         }
 
-        if (! Auth::attempt(['email' => $email, 'password' => $password, 'is_active' => true], $remember)) {
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+        if (! Auth::attempt([$field => $login, 'password' => $password, 'is_active' => true], $remember)) {
             return response()->json([
                 'success' => false,
                 'data' => ['message' => 'Invalid credentials or account deactivated.'],
@@ -371,15 +427,28 @@ class StorefrontController extends Controller
 
         $user = User::create([
             'name' => trim($data['first_name'].' '.$data['last_name']),
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
             'company_name' => $data['last_name'],
+            'billing_city' => 'Dumangas',
+            'billing_state' => 'Iloilo',
+            'billing_postcode' => '5006',
             'role' => UserRole::CLIENT,
             'role_id' => $clientRoleId,
             'is_active' => true,
             'email_verified_at' => now(),
             'password' => Hash::make($data['password']),
         ]);
+
+        ServiceInquiry::whereRaw('LOWER(client_email) = ?', [strtolower($user->email)])
+            ->whereNull('user_id')
+            ->update(['user_id' => $user->id]);
+
+        StorefrontOrder::whereRaw('LOWER(billing_email) = ?', [strtolower($user->email)])
+            ->whereNull('user_id')
+            ->update(['user_id' => $user->id]);
 
         Auth::login($user);
 
@@ -440,8 +509,14 @@ class StorefrontController extends Controller
         $data = $validator->validated();
         $user->update([
             'name' => trim($data['first_name'].' '.$data['last_name']),
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
             'phone' => $data['phone'],
             'address' => trim($data['address_1'].', '.$data['city'].', '.$data['state'].' '.$data['postcode']),
+            'billing_address_1' => $data['address_1'],
+            'billing_city' => $data['city'],
+            'billing_state' => $data['state'],
+            'billing_postcode' => $data['postcode'],
         ]);
 
         return response()->json([
@@ -498,7 +573,7 @@ class StorefrontController extends Controller
         if ($title === '' || $price <= 0) {
             return response()->json([
                 'success' => false,
-                'data' => ['message' => 'Please provide both material name and valid regular price.'],
+                'data' => ['message' => 'Please provide both material name and regular price.'],
             ], 422);
         }
 

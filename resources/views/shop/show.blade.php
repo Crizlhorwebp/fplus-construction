@@ -1,125 +1,221 @@
 @php
-    $shopUrl = route('shop.index');
-    $checkoutUrl = route('checkout.index');
-    $pId = $product['id'];
+    $isVariable = ! empty($product['variations']);
+    $variations = $product['variations'] ?? [];
+    $firstVar = $isVariable ? $variations[0] : null;
+    $displayImage = $isVariable && $firstVar ? $firstVar['image'] : $product['image'];
     $pOnSale = $product['sale_price'] !== null && $product['sale_price'] < $product['regular_price'];
+
+    $minPrice = $isVariable ? min(array_column($variations, 'price')) : $product['price'];
+    $maxPrice = $isVariable ? max(array_column($variations, 'price')) : $product['price'];
+
+    $metaDesc = $product['short_description']
+        ?: \Illuminate\Support\Str::words(strip_tags((string) ($product['description'] ?? '')), 28, '...');
 @endphp
 
 <x-public-layout
     :title="$product['name'] . ' — F+ CONSTRUCTION'"
-    :description="$product['short_description']"
-    :hide-dispatch="true"
+    :description="$metaDesc"
+    body-class="single single-product woocommerce woocommerce-page"
 >
-<main class="wp-block-group" style="padding-top:48px;padding-bottom:80px;">
+<main class="wp-block-group" style="padding-top:40px;padding-bottom:80px">
     <div class="gw-container">
-        <div style="font-family:var(--gw-font-mono);font-size:12px;color:var(--gw-text-muted);margin-bottom:24px;">
-            <a href="{{ route('home') }}">Home</a>
-            <span> / </span>
-            <a href="{{ $shopUrl }}">Material Shop</a>
-            <span> / </span>
+        <nav class="woocommerce-breadcrumb" style="font-family:var(--gw-font-mono);font-size:12.5px;color:var(--gw-text-muted);margin-bottom:20px;">
+            <a href="{{ route('home') }}">Home</a> &nbsp;/&nbsp;
+            <a href="{{ route('shop.index') }}">{{ $product['category_label'] }}</a> &nbsp;/&nbsp;
             <span style="color:var(--gw-amber);">{{ $product['name'] }}</span>
-        </div>
+        </nav>
 
-        <div class="gw-portal-card" style="padding:32px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:36px;align-items:center;">
-                <div style="border-radius:var(--gw-radius-md);overflow:hidden;border:1px solid var(--gw-border-strong);background:#0d0f14;">
-                    <img
-                        src="{{ asset($product['image']) }}"
-                        alt="{{ $product['name'] }}"
-                        style="width:100%;max-height:380px;object-fit:{{ ! empty($product['is_steel']) ? 'contain' : 'cover' }};{{ ! empty($product['is_steel']) ? 'padding:20px;' : '' }}"
-                    />
+        @if (session('cart_notice'))
+            <div class="woocommerce-message" role="alert">
+                {{ session('cart_notice') }}
+                <a href="{{ route('cart.index') }}" class="button wc-forward">View cart</a>
+            </div>
+        @endif
+
+        <div id="product-{{ $product['id'] }}" class="product type-product">
+            <div class="wp-block-columns alignwide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;margin-top:24px;margin-bottom:48px;align-items:start;">
+                <div class="wp-block-column">
+                    <div class="woocommerce-product-gallery" style="background:var(--gw-bg-card);border-radius:var(--gw-radius-lg);padding:12px;">
+                        <img
+                            id="gw-single-product-img"
+                            src="{{ asset($displayImage) }}"
+                            alt="{{ $product['name'] }}"
+                            style="max-height:460px;object-fit:{{ ! empty($product['is_steel']) ? 'contain' : 'cover' }};"
+                        />
+                    </div>
                 </div>
 
-                <div>
-                    <div class="gw-chapter-meta" style="margin-bottom:10px;">
-                        <span>{{ $product['category_label'] }}</span>
-                        <span>·</span>
-                        <span>SKU: {{ $product['sku'] }}</span>
-                    </div>
-
-                    <h1 class="gw-chapter-title" style="font-size:clamp(1.7rem, 3vw, 2.5rem);margin-bottom:14px;">
+                <div class="wp-block-column summary entry-summary">
+                    <h1 class="wp-block-post-title product_title entry-title" style="font-family:var(--gw-font-display);font-size:clamp(1.75rem, 3vw, 2.5rem);color:#fff;margin-top:0;margin-bottom:12px;">
                         {{ $product['name'] }}
                     </h1>
 
-                    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:18px;">
-                        @if ($pOnSale)
-                            <span style="font-family:var(--gw-font-mono);font-size:2rem;font-weight:800;color:var(--gw-amber);">
-                                ₱{{ number_format((float) $product['sale_price'], 2) }}
-                            </span>
-                            <span style="font-family:var(--gw-font-mono);font-size:1.1rem;color:var(--gw-text-dim);text-decoration:line-through;">
-                                ₱{{ number_format((float) $product['regular_price'], 2) }}
-                            </span>
+                    <p class="price" style="font-size:1.65rem;margin:0 0 18px;">
+                        @if ($isVariable)
+                            <span class="woocommerce-Price-amount amount">₱{{ number_format((float) $minPrice, 2) }}</span>
+                            &ndash;
+                            <span class="woocommerce-Price-amount amount">₱{{ number_format((float) $maxPrice, 2) }}</span>
+                        @elseif ($pOnSale)
+                            <ins style="text-decoration:none;color:var(--gw-amber-bright);">
+                                <span class="woocommerce-Price-amount amount">₱{{ number_format((float) $product['sale_price'], 2) }}</span>
+                            </ins>
+                            <del style="color:var(--gw-text-dim);font-size:1.1rem;margin-left:10px;">
+                                <span class="woocommerce-Price-amount amount">₱{{ number_format((float) $product['regular_price'], 2) }}</span>
+                            </del>
                         @else
-                            <span style="font-family:var(--gw-font-mono);font-size:2rem;font-weight:800;color:var(--gw-amber);">
-                                ₱{{ number_format((float) $product['regular_price'], 2) }}
-                            </span>
+                            <span class="woocommerce-Price-amount amount">₱{{ number_format((float) $product['regular_price'], 2) }}</span>
                         @endif
-                    </div>
-
-                    <p style="color:var(--gw-text-muted);line-height:1.7;margin-bottom:24px;">
-                        {{ $product['short_description'] }}
                     </p>
 
-                    @if (! empty($product['tiers']))
-                        <div style="border-top:1px solid var(--gw-border);padding-top:18px;margin-bottom:24px;">
-                            <div style="font-family:var(--gw-font-mono);font-size:11px;color:var(--gw-amber);margin-bottom:10px;">SERVICE DIVISIONS &amp; STARTING TIERS</div>
-                            <div style="display:flex;flex-direction:column;gap:8px;">
-                                @foreach ($product['tiers'] as $tier)
-                                    <div style="display:flex;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--gw-border);border-radius:8px;font-size:13.5px;">
-                                        <span><strong>{{ $tier['name'] }}</strong> <small style="color:var(--gw-text-dim);">({{ $tier['code'] }})</small></span>
-                                        <span style="font-family:var(--gw-font-mono);color:var(--gw-amber);">₱{{ number_format((float) $tier['price'], 2) }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
+                    @if (! empty($product['short_description']))
+                        <div class="woocommerce-product-details__short-description" style="color:var(--gw-text-muted);line-height:1.7;margin-bottom:20px;">
+                            <p>{{ $product['short_description'] }}</p>
                         </div>
                     @endif
 
-                    @if ($product['in_stock'])
-                        <form class="cart" method="GET" action="{{ route('products.show', $product['slug']) }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
-                            <input type="hidden" name="add-to-cart" value="{{ $pId }}" />
-                            <input type="number" name="quantity" class="gw-qty-input qty" value="1" min="1" aria-label="Quantity" />
-                            <button type="submit" class="gw-btn-amber single_add_to_cart_button" value="{{ $pId }}">
-                                <i class="fas fa-plus"></i>
-                                <span>Add to Requisition Cart</span>
-                            </button>
-                            <a href="{{ $checkoutUrl }}?add-to-cart={{ $pId }}" class="gw-btn-ghost">
-                                <i class="fas fa-bolt"></i>
-                                <span>Buy Now</span>
-                            </a>
-                        </form>
-                    @else
-                        <div class="gw-status-badge is-cancelled">Currently Out of Stock</div>
-                    @endif
-                </div>
-            </div>
-        </div>
+                    @if ($isVariable && $firstVar)
+                        <form class="variations_form cart" action="{{ route('products.show', $product['slug']) }}" method="GET" style="margin:20px 0;">
+                            <input type="hidden" name="add-to-cart" value="{{ $product['id'] }}" />
+                            <input type="hidden" name="variation_id" id="gw-variation-id" value="{{ $firstVar['id'] }}" />
 
-        @if (! empty($relatedProducts))
-            <div style="margin-top:48px;">
-                <h2 class="gw-chapter-title" style="font-size:1.6rem;margin-bottom:22px;">Related Construction Supplies</h2>
-                <div class="gw-product-grid" style="grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
-                    @foreach ($relatedProducts as $rel)
-                        <article class="gw-product-card">
-                            <a href="{{ route('products.show', $rel['slug']) }}" class="gw-product-thumb">
-                                <img src="{{ asset($rel['image']) }}" alt="{{ $rel['name'] }}" loading="lazy" />
-                            </a>
-                            <div class="gw-product-content">
-                                <div>
-                                    <div class="gw-product-cat">{{ $rel['category_label'] }}</div>
-                                    <h3 class="gw-product-title">
-                                        <a href="{{ route('products.show', $rel['slug']) }}">{{ $rel['name'] }}</a>
-                                    </h3>
+                            <table class="variations" cellspacing="0" style="width:100%;margin-bottom:16px;">
+                                <tbody>
+                                    <tr>
+                                        <th class="label" style="text-align:left;padding-right:16px;font-family:var(--gw-font-mono);font-size:12px;color:var(--gw-text-muted);vertical-align:middle;">
+                                            <label for="services">{{ $firstVar['attribute_name'] }}</label>
+                                        </th>
+                                        <td class="value">
+                                            <select id="services" name="attribute_services" style="width:100%;">
+                                                @foreach ($variations as $var)
+                                                    <option
+                                                        value="{{ $var['attribute_value'] }}"
+                                                        data-var-id="{{ $var['id'] }}"
+                                                        data-price="₱{{ number_format((float) $var['price'], 2) }}"
+                                                        data-regular="₱{{ number_format((float) $var['regular_price'], 2) }}"
+                                                        data-sku="{{ $var['sku'] ?: 'N/A' }}"
+                                                        data-image="{{ asset($var['image']) }}"
+                                                        data-desc="{{ $var['description'] }}"
+                                                    >
+                                                        {{ $var['attribute_value'] }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="single_variation_wrap">
+                                <div class="woocommerce-variation single_variation" style="background:var(--gw-bg-card);border:1px solid var(--gw-border-strong);border-radius:var(--gw-radius-md);padding:16px;margin-bottom:16px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                                        <span id="gw-var-price" style="font-family:var(--gw-font-mono);font-size:1.35rem;font-weight:800;color:var(--gw-amber-bright);">
+                                            ₱{{ number_format((float) $firstVar['price'], 2) }}
+                                        </span>
+                                        <span id="gw-var-regular" style="font-family:var(--gw-font-mono);font-size:0.85rem;color:var(--gw-text-dim);text-decoration:line-through;">
+                                            ₱{{ number_format((float) $firstVar['regular_price'], 2) }}
+                                        </span>
+                                    </div>
+                                    <div id="gw-var-desc" style="color:var(--gw-text-muted);font-size:14px;line-height:1.65;white-space:pre-line;">{{ $firstVar['description'] }}</div>
                                 </div>
-                                <div class="gw-product-buybar">
-                                    <span class="gw-price-current">₱{{ number_format((float) $rel['price'], 2) }}</span>
-                                    <a href="{{ route('products.show', $rel['slug']) }}" class="gw-btn-ghost" style="padding:7px 14px;font-size:12px;">Inspect &rarr;</a>
+
+                                <div class="woocommerce-variation-add-to-cart variations_button" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                                    <div class="quantity">
+                                        <label class="screen-reader-text" for="qty-single">Quantity</label>
+                                        <input type="number" id="qty-single" class="input-text qty text" name="quantity" value="1" min="1" step="1" />
+                                    </div>
+                                    <button type="submit" class="single_add_to_cart_button button alt">Add to cart</button>
                                 </div>
                             </div>
-                        </article>
-                    @endforeach
+                        </form>
+                    @elseif ($product['in_stock'])
+                        <form class="cart" action="{{ route('products.show', $product['slug']) }}" method="GET" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0;">
+                            <input type="hidden" name="add-to-cart" value="{{ $product['id'] }}" />
+                            <div class="quantity">
+                                <label class="screen-reader-text" for="qty-simple">Quantity</label>
+                                <input type="number" id="qty-simple" class="input-text qty text" name="quantity" value="1" min="1" step="1" />
+                            </div>
+                            <button type="submit" name="add-to-cart" value="{{ $product['id'] }}" class="single_add_to_cart_button button alt">Add to cart</button>
+                        </form>
+                    @else
+                        <p class="stock out-of-stock" style="color:#f87171;font-weight:700;">Out of stock</p>
+                    @endif
+
+                    <div class="wp-block-woocommerce-product-meta product_meta" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--gw-border);font-family:var(--gw-font-mono);font-size:12.5px;color:var(--gw-text-muted);display:flex;gap:18px;flex-wrap:wrap;">
+                        <span class="sku_wrapper">SKU: <span class="sku" id="gw-prod-sku">{{ ($isVariable && $firstVar) ? ($firstVar['sku'] ?: 'N/A') : ($product['sku'] ?: 'N/A') }}</span></span>
+                        <span class="posted_in">Category: <a href="{{ route('shop.index') }}" style="color:var(--gw-amber);">{{ $product['category_label'] }}</a></span>
+                    </div>
                 </div>
             </div>
-        @endif
+
+            @if (! empty($product['description']))
+                <div class="woocommerce-tabs wc-tabs-wrapper" style="background:var(--gw-bg-card);border:1px solid var(--gw-border-strong);border-radius:var(--gw-radius-lg);padding:28px;margin-bottom:48px;">
+                    <h2 style="font-family:var(--gw-font-display);font-size:1.35rem;color:#fff;margin-top:0;border-bottom:1px solid var(--gw-border);padding-bottom:12px;">Description</h2>
+                    <div style="color:#cbd5e1;line-height:1.75;font-size:15px;">
+                        @if (str_contains((string) $product['description'], '<p') || str_contains((string) $product['description'], '<ul'))
+                            {!! $product['description'] !!}
+                        @else
+                            <p>{{ $product['description'] }}</p>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            @if (! empty($relatedProducts))
+                <div class="wp-block-woocommerce-related-products alignwide">
+                    <h2 class="wp-block-heading" style="font-family:var(--gw-font-display);color:#fff;margin-bottom:24px;">Related Construction Supplies &amp; Services</h2>
+                    <ul class="products" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));list-style:none;padding:0;margin:0;">
+                        @foreach ($relatedProducts as $rel)
+                            <li class="product" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                                <a href="{{ route('products.show', $rel['slug']) }}" style="text-decoration:none;">
+                                    <img
+                                        src="{{ asset($rel['image']) }}"
+                                        alt="{{ $rel['name'] }}"
+                                        style="width:100%;aspect-ratio:4/3;object-fit:{{ ! empty($rel['is_steel']) ? 'contain' : 'cover' }};border-radius:12px;margin-bottom:12px;background:#0d0f14;"
+                                    />
+                                    <h3 class="woocommerce-loop-product__title" style="margin:0 0 6px;font-size:16px;">{{ $rel['name'] }}</h3>
+                                </a>
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                                    <span class="price" style="font-family:var(--gw-font-mono);color:var(--gw-amber-bright);font-weight:700;">
+                                        ₱{{ number_format((float) $rel['price'], 2) }}
+                                    </span>
+                                    <a href="{{ route('products.show', $rel['slug']) }}" class="button" style="padding:8px 14px !important;font-size:12px !important;">
+                                        View
+                                    </a>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
     </div>
 </main>
+
+@if ($isVariable)
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var select = document.getElementById('services');
+    var varIdInput = document.getElementById('gw-variation-id');
+    var varPriceEl = document.getElementById('gw-var-price');
+    var varRegEl = document.getElementById('gw-var-regular');
+    var varDescEl = document.getElementById('gw-var-desc');
+    var prodSkuEl = document.getElementById('gw-prod-sku');
+    var prodImgEl = document.getElementById('gw-single-product-img');
+
+    if (!select) return;
+    select.addEventListener('change', function () {
+        var opt = select.options[select.selectedIndex];
+        if (!opt) return;
+        if (varIdInput) varIdInput.value = opt.getAttribute('data-var-id') || '';
+        if (varPriceEl) varPriceEl.textContent = opt.getAttribute('data-price') || '';
+        if (varRegEl) varRegEl.textContent = opt.getAttribute('data-regular') || '';
+        if (varDescEl) varDescEl.textContent = opt.getAttribute('data-desc') || '';
+        if (prodSkuEl) prodSkuEl.textContent = opt.getAttribute('data-sku') || 'N/A';
+        if (prodImgEl && opt.getAttribute('data-image')) {
+            prodImgEl.src = opt.getAttribute('data-image');
+        }
+    });
+});
+</script>
+@endif
 </x-public-layout>

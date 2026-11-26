@@ -18,6 +18,7 @@ Route::post('/my-account/logout', [StorefrontController::class, 'portalLogout'])
     ->middleware('auth')
     ->name('portal.logout');
 Route::view('/privacy-policy', 'privacy')->name('privacy');
+Route::view('/refund_returns', 'refund-returns')->name('refund.returns');
 Route::post('/ajax/gwapo', [StorefrontController::class, 'ajax'])->name('gwapo.ajax');
 
 Route::get('/dashboard', function () {

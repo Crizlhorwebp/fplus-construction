@@ -7,8 +7,8 @@
 
 <x-public-layout
     title="Construction Supply & Engineering Catalog — F+ CONSTRUCTION"
-    description="Order ASTM-grade Portland Cement, Washed River Sand, Crushed Gravel 3/4, and Deformed Steel Bar online from F+ Construction Iloilo."
-    :hide-dispatch="true"
+    description="Order ASTM-grade Portland Cement, Washed River Sand, Crushed Gravel 3/4, and book residential or commercial construction services online from F+ Construction Iloilo."
+    body-class="gw-shop-page archive post-type-archive post-type-archive-product woocommerce-shop woocommerce"
 >
 <main class="wp-block-group gw-shop-archive-section" style="padding-top:0;padding-bottom:80px">
     <!-- HERO CHAPTER BAR -->
@@ -71,6 +71,9 @@
                     $imgStyle = $isSteel
                         ? 'aspect-ratio:4/3;object-fit:contain;padding:14px;background:#0d0f14;'
                         : 'aspect-ratio:4/3;object-fit:cover;';
+                    $desc = $prod['short_description']
+                        ?: \Illuminate\Support\Str::words(strip_tags((string) ($prod['description'] ?? '')), 18, '...')
+                        ?: 'PNS and ASTM certified construction materials for residential, commercial, and infrastructure engineering in Iloilo.';
                 @endphp
 
                 <article class="gw-product-card" data-category="{{ $prod['category'] }}">
@@ -94,7 +97,7 @@
                             <h3 class="gw-product-title">
                                 <a href="{{ $pLink }}">{{ $pName }}</a>
                             </h3>
-                            <p class="gw-product-desc">{{ $prod['short_description'] }}</p>
+                            <p class="gw-product-desc">{{ $desc }}</p>
                         </div>
 
                         <div class="gw-product-buybar">
@@ -108,7 +111,7 @@
                             </div>
 
                             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                                @if ($pInStock)
+                                @if (($prod['product_type'] ?? 'simple') === 'simple' && $pInStock)
                                     <a href="{{ $shopUrl }}?add-to-cart={{ $pId }}"
                                        class="gw-add-cart-btn button product_type_simple add_to_cart_button ajax_add_to_cart"
                                        data-product-id="{{ $pId }}"
@@ -127,10 +130,15 @@
                                         <i class="fas fa-bolt" aria-hidden="true"></i>
                                         <span>Buy Now</span>
                                     </a>
-                                @else
+                                @elseif (! $pInStock)
                                     <button type="button" class="gw-btn-sm gw-btn-sm-ghost" disabled style="opacity:0.6;cursor:not-allowed;">
                                         <i class="fas fa-ban"></i> Out of Stock
                                     </button>
+                                @else
+                                    <a href="{{ $pLink }}" class="gw-btn-amber" style="padding:9px 16px;font-size:12.5px;font-weight:700;">
+                                        <span>View Options</span>
+                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
                                 @endif
                             </div>
                         </div>
