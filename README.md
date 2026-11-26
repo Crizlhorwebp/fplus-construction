@@ -160,6 +160,7 @@ fplus-laravel/
 │   ├── migrations/             # Users, roles, and gwapo storefront/operations tables
 │   └── seeders/                # RoleSeeder, AdminUserSeeder, GwapoStorefrontSeeder
 ├── docs/
+│   ├── FPlus-Construction-Complete-User-Manual.pdf # Illustrated 22-page printable PDF user manual
 │   ├── USER_MANUAL.md          # Complete end-user & administrator manual
 │   ├── ERD.md                  # Entity Relationship Diagram & schema specification
 │   └── GIT_WORKFLOW.md         # 4-member branching & PR conventions
@@ -201,6 +202,7 @@ php vendor/bin/pint --test
 
 ## Documentation
 
+- [**Complete User Manual — Printable PDF (`docs/FPlus-Construction-Complete-User-Manual.pdf`)**](docs/FPlus-Construction-Complete-User-Manual.pdf) — Illustrated 22-page product booklet with live screenshots of every public, client, and admin workflow.
 - [**Complete User Manual (`docs/USER_MANUAL.md`)**](docs/USER_MANUAL.md) — Step-by-step guide for Visitors, Clients, Staff, and Administrators covering every page and workflow.
 - [**Entity Relationship Diagram (`docs/ERD.md`)**](docs/ERD.md) — Visual Mermaid ERD and MySQL schema reference across all modules.
 - [**Team Git & PR Workflow (`docs/GIT_WORKFLOW.md`)**](docs/GIT_WORKFLOW.md) — Branching strategy, commit conventions, and Pull Request rules.
