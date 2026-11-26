@@ -21,8 +21,9 @@
         </nav>
 
         <div class="flex items-center gap-2.5">
+            @php($navCartCount = collect(session('cart', []))->sum('quantity'))
             <a href="{{ route('cart.index') }}" class="fx-pill-btn secondary hidden sm:inline-flex">
-                Cart
+                Cart @if ($navCartCount > 0)<span class="ml-1 font-mono font-black text-[#E60000]">({{ $navCartCount }})</span>@endif
             </a>
 
             @auth
