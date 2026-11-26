@@ -26,17 +26,12 @@
     }
 
     function showCartConfirmation(productName) {
-      var cartUrl = (window.gwapoData && window.gwapoData.cartUrl) ? window.gwapoData.cartUrl : '/cart/';
-      var checkoutUrl = (window.gwapoData && window.gwapoData.checkoutUrl) ? window.gwapoData.checkoutUrl : '/checkout/';
-
-      var html = '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;width:100%;">' +
-        '<span><i class="fas fa-check-circle" style="color:var(--gw-amber);margin-right:6px;"></i><strong>' + productName + '</strong> added to cart!</span>' +
-        '<div style="display:flex;gap:8px;align-items:center;">' +
-          '<a href="' + cartUrl + '" class="gw-toast-btn-outline"><i class="fas fa-shopping-bag"></i> View Cart</a>' +
-          '<a href="' + checkoutUrl + '" class="gw-toast-btn-amber"><i class="fas fa-bolt"></i> Proceed to Checkout &rarr;</a>' +
-        '</div>' +
-      '</div>';
-      showToast(html, true);
+      if (toastEl) {
+        toastEl.classList.remove('is-visible');
+      }
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
 
       // Trigger floating quick checkout bar
       showQuickCheckoutBar(productName);
