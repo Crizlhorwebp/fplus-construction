@@ -2,17 +2,23 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StorefrontController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
-
-// Public frontend pages (shell views ready for Member 3 & Member 4 controllers)
-Route::view('/shop', 'shop.index')->name('shop.index');
-Route::view('/cart', 'cart.index')->name('cart.index');
-Route::view('/services', 'services.index')->name('services.index');
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/services', [StorefrontController::class, 'services'])->name('services.index');
+Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop.index');
+Route::get('/product/{slug}', [StorefrontController::class, 'product'])->name('products.show');
+Route::get('/cart', [StorefrontController::class, 'cart'])->name('cart.index');
+Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout.index');
+Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->name('checkout.store');
+Route::get('/my-account', [StorefrontController::class, 'portal'])->name('portal');
+Route::post('/my-account/logout', [StorefrontController::class, 'portalLogout'])
+    ->middleware('auth')
+    ->name('portal.logout');
+Route::view('/privacy-policy', 'privacy')->name('privacy');
+Route::post('/ajax/gwapo', [StorefrontController::class, 'ajax'])->name('gwapo.ajax');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

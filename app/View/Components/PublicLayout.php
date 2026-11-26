@@ -8,8 +8,10 @@ use Illuminate\View\View;
 class PublicLayout extends Component
 {
     public function __construct(
-        public string $title = 'F+ CONSTRUCTION — Engineering Enduring Spaces in Iloilo & Beyond',
-        public string $description = 'Full-service architectural engineering, general contracting, and ASTM-grade construction material supply in Dumangas, Iloilo, Philippines.',
+        public string $title = 'F+ CONSTRUCTION — Design | Build | Supply',
+        public string $description = 'F+ Construction is a full-service building, architectural contracting, and construction material supply company in Brgy. Ermita, Dumangas, Iloilo. Design | Build | Supply.',
+        public string $bodyClass = '',
+        public bool $hideDispatch = false,
     ) {}
 
     /**
