@@ -55,7 +55,7 @@
     stage.className = 'gf-project-stage';
     stage.setAttribute('aria-hidden', 'true');
 
-    const source = `${window.location.origin}/gwapo/assets/`;
+    const source = `${window.location.origin}/assets/`;
     const media = [
       '1.jpg', 'interior3.jpg', '4.jpg', 'interior8.jpg',
       '7.jpg', 'interior11.jpg', '10.jpg', 'interior13.jpg',
