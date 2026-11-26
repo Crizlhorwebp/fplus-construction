@@ -398,3 +398,14 @@ main .gw-container,.gw-portal-section>.gw-container,.gw-shop-archive-section>.gw
 .gf-coupon-wrap[hidden]{display:none!important}
 .gw-checkout-section .gw-chapter-bar>div:last-child{flex-direction:column!important;align-items:flex-start!important;gap:16px!important}
 .woocommerce-checkout #payment .payment_method_cod .payment_box{display:none!important}
+
+/* Cart notification bar & toast contrast on dark charcoal surface. */
+.gw-quick-checkout-bar .gw-quick-checkout-info,
+.gw-quick-checkout-bar .gw-quick-checkout-info span{color:#f7f7f5!important}
+.gw-quick-checkout-bar .gw-quick-checkout-info strong{color:#fff!important}
+.gw-quick-checkout-bar .gw-quick-checkout-close{color:#c6c6cd!important}
+.gw-quick-checkout-bar .gw-quick-checkout-close:hover{color:#fff!important}
+.gw-quick-checkout-bar .gw-btn-ghost:hover{background:#e8e7e3!important;color:#111!important;border-color:#e8e7e3!important}
+.gw-toast,.gw-toast #gw-toast-msg,.gw-toast #gw-toast-msg span,.gw-toast #gw-toast-msg strong{color:#f7f7f5!important}
+.gw-toast .gw-toast-action{color:#fff!important}
+body:has(.gw-quick-checkout-bar.is-active) .gw-toast{bottom:84px!important}
