@@ -1,89 +1,98 @@
-<div x-data="{ mobileOpen: false }" class="relative z-50">
-    <!-- Top Swiss Navigation Bar -->
-    <header class="fx-navbar">
-        <a href="{{ request()->routeIs('home') ? '#premotio-scene' : route('home') }}" class="fx-brand">
-            <div class="fx-logo-box">
-                <img
-                    src="{{ asset('assets/logo.jpg') }}"
-                    alt="F+ Construction Hard-Hat Logo"
-                    onerror="this.onerror=null; this.src='{{ asset('assets/logo.png') }}';"
-                />
-            </div>
-            <span>F<span style="color:var(--brand-primary)">+</span> CONSTRUCTION</span>
-        </a>
+@php
+    $homeUrl = route('home');
+    $shopUrl = route('shop.index');
+    $servicesUrl = route('services.index');
+    $cartUrl = route('cart.index');
+    $accountUrl = route('portal');
+    $logoUrl = asset('uploads/2026/08/f.png');
+    $cartCount = \App\Support\FplusCatalog::cartCount();
 
-        <nav class="fx-nav-links" aria-label="Primary Navigation">
-            <a href="{{ route('home') }}#orbital">Portfolio</a>
-            <a href="{{ route('home') }}#directory">Capabilities</a>
-            <a href="{{ route('home') }}#estimator">Cost Estimator</a>
-            <a href="{{ route('shop.index') }}" class="{{ request()->routeIs('shop.*') ? 'active' : '' }}">Materials Dispatch</a>
-            <a href="{{ route('services.index') }}" class="{{ request()->routeIs('services.*') ? 'active' : '' }}">Turnkey Services</a>
-        </nav>
+    $currentUser = auth()->user();
+    $isLoggedIn = $currentUser !== null;
+    $isAdmin = $isLoggedIn && $currentUser->isAdmin();
 
-        <div class="flex items-center gap-2.5">
-            <a href="{{ route('cart.index') }}" class="fx-pill-btn secondary hidden sm:inline-flex">
-                Cart
-            </a>
+    if ($isLoggedIn) {
+        if ($isAdmin) {
+            $portalLabel = 'Admin Console';
+            $portalIcon = 'fas fa-shield-alt';
+        } else {
+            $firstName = explode(' ', trim($currentUser->name))[0] ?: $currentUser->name;
+            $portalLabel = $firstName;
+            $portalIcon = 'fas fa-user-check';
+        }
+    } else {
+        $portalLabel = 'Client Portal';
+        $portalIcon = 'fas fa-user-circle';
+    }
+@endphp
 
-            @auth
-                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="fx-pill-btn">
-                    {{ auth()->user()->isAdmin() ? 'Admin Portal' : 'Dashboard' }} &rarr;
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="fx-pill-btn">
-                    Portal &rarr;
-                </a>
-            @endauth
+<header>
+<div class="gw-header-wrap" id="gw-site-header">
+  <div class="gw-container gw-header-inner">
+    <a href="{{ $homeUrl }}" class="gw-brand" aria-label="F+ Construction Homepage">
+      <img src="{{ $logoUrl }}" alt="F+ Construction Official Emblem Logo" class="gw-brand-logo" width="44" height="44" />
+      <div class="gw-brand-text">
+        <span class="gw-brand-name">F<span>+</span> CONSTRUCTION</span>
+        <span class="gw-brand-tag">DESIGN · BUILD · SUPPLY</span>
+      </div>
+    </a>
 
-            <!-- Mobile Drawer Toggle -->
-            <button
-                type="button"
-                @click="mobileOpen = !mobileOpen"
-                :aria-expanded="mobileOpen.toString()"
-                aria-label="Toggle navigation menu"
-                class="lg:hidden inline-flex items-center justify-center w-10 h-10 border-2 border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-900 hover:text-white transition"
-            >
-                <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-                <svg x-show="mobileOpen" style="display: none;" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-    </header>
+    <nav class="gw-nav-dock" aria-label="Primary Navigation">
+      <a href="{{ $homeUrl }}" class="gw-nav-link gf-nav-secondary">Home</a>
+      <a href="{{ $homeUrl }}#construction-services" class="gw-nav-link gf-nav-secondary">Construction Services</a>
+      <a href="{{ $homeUrl }}#supply-catalog" class="gw-nav-link gf-nav-secondary">Material Shop</a>
+      <a href="{{ $homeUrl }}#estimator" class="gw-nav-link gf-nav-estimator">Estimator</a>
+      <a href="{{ $homeUrl }}#portfolio" class="gw-nav-link gf-nav-projects">Projects</a>
+      <a href="{{ $shopUrl }}" class="gw-nav-link gf-nav-materials">Materials</a>
+      <a href="{{ $servicesUrl }}" class="gw-nav-link">Services</a>
+    </nav>
 
-    <!-- Mobile Navigation Drawer -->
-    <div
-        x-show="mobileOpen"
-        x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 -translate-y-2"
-        x-transition:enter-end="opacity-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-100"
-        x-transition:leave-start="opacity-100 translate-y-0"
-        x-transition:leave-end="opacity-0 -translate-y-2"
-        @click.outside="mobileOpen = false"
-        style="display: none;"
-        class="lg:hidden fixed top-[72px] inset-x-0 z-40 bg-[#FBFBF9] border-b-2 border-zinc-900 shadow-xl px-6 py-5"
-    >
-        <nav class="flex flex-col space-y-3 font-mono text-xs uppercase tracking-wider">
-            <a @click="mobileOpen = false" href="{{ route('home') }}#orbital" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Portfolio</a>
-            <a @click="mobileOpen = false" href="{{ route('home') }}#directory" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Capabilities</a>
-            <a @click="mobileOpen = false" href="{{ route('home') }}#estimator" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Cost Estimator</a>
-            <a @click="mobileOpen = false" href="{{ route('shop.index') }}" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Materials Dispatch</a>
-            <a @click="mobileOpen = false" href="{{ route('services.index') }}" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Turnkey Services</a>
-            <a @click="mobileOpen = false" href="{{ route('cart.index') }}" class="py-1.5 text-zinc-700 hover:text-[#E60000]">Dispatch Cart</a>
+    <div class="gw-header-actions">
+      <a href="{{ $cartUrl }}" class="gw-cart-pill" title="View Material Requisition Cart">
+        <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+        <span>Cart</span>
+        <span class="gw-cart-count" id="gw-cart-badge">{{ $cartCount }}</span>
+      </a>
 
-            <div class="pt-3 border-t border-zinc-200 flex flex-wrap gap-2">
-                @auth
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="fx-pill-btn">
-                        {{ auth()->user()->isAdmin() ? 'Admin Portal' : 'Dashboard' }} &rarr;
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="fx-pill-btn">Sign In &rarr;</a>
-                    <a href="{{ route('register') }}" class="fx-pill-btn secondary">Register</a>
-                @endauth
-            </div>
-        </nav>
+      <a href="{{ $accountUrl }}" class="gw-account-pill {{ $isLoggedIn ? 'is-logged-in' : '' }} {{ $isAdmin ? 'is-admin' : '' }}" title="{{ $isLoggedIn ? 'Enter Operations & Client Portal' : 'Login / Register to Client Hub' }}">
+        <i class="{{ $portalIcon }}" aria-hidden="true"></i>
+        <span>{{ $portalLabel }}</span>
+      </a>
+
+      <a href="{{ $homeUrl }}#dispatch" class="gw-btn-amber gw-header-cta-desktop">
+        <span>Start a Project</span>
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+
+      <button type="button" class="gw-mobile-toggle" id="gw-mobile-menu-btn" aria-label="Toggle Mobile Navigation" aria-expanded="false" aria-controls="gw-mobile-drawer">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
     </div>
+  </div>
+
+  <div class="gw-mobile-drawer" id="gw-mobile-drawer" aria-label="Mobile Navigation">
+    <div class="gw-mobile-nav-list">
+      <a href="{{ $homeUrl }}"><span>Home</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $homeUrl }}#construction-services"><span>Construction Services</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $homeUrl }}#supply-catalog"><span>Materials &amp; Supply</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $homeUrl }}#estimator"><span>Project Estimator</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $homeUrl }}#portfolio"><span>Project Tracker</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $shopUrl }}"><span>Material Store</span><i class="fas fa-store"></i></a>
+      <a href="{{ $servicesUrl }}"><span>All Services</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $cartUrl }}"><span>Cart ({{ $cartCount }})</span><i class="fas fa-shopping-bag"></i></a>
+      <a href="{{ $accountUrl }}" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
+        <span>{{ $isLoggedIn ? ($isAdmin ? 'Admin Console' : 'My Account') : 'Client Portal' }}</span>
+        <i class="{{ $portalIcon }}" style="color: var(--gw-amber);"></i>
+      </a>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <a href="tel:+639087827867" class="gw-btn-ghost" data-copy="0908 782 7867" style="flex:1;text-align:center;">
+        <i class="fas fa-phone-alt"></i> 0908 782 7867
+      </a>
+      <a href="{{ $homeUrl }}#dispatch" class="gw-btn-amber" style="flex:1;text-align:center;">
+        Request Quote
+      </a>
+    </div>
+  </div>
 </div>
+</header>
