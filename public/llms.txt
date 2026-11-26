@@ -1,0 +1,33 @@
+﻿# F+ CONSTRUCTION â€” Design | Build | Supply
+> Full-service architectural engineering, general contracting, and construction material supply company based in Barangay Ermita, Dumangas, Iloilo, Philippines.
+
+## Company Overview
+- **Business Name**: F+ CONSTRUCTION
+- **Tagline**: DESIGN | BUILD | SUPPLY
+- **Headquarters**: Brgy. Ermita, Dumangas, Iloilo, Philippines 5006 (Coordinates: 10Â°49'N 122Â°43'E)
+- **Phone**: +63 918 933 8813 (0918 933 8813)
+- **Email**: fconstruction2025@gmail.com
+- **Website**: http://127.0.0.1:8000/
+
+## Core Construction & Development Services
+- **Residential Construction** (SKU: RSDTL-CONST) â€” Custom home building, structural framing, and turnkey residential architecture (Starts at â‚±9,000.00 / sq.m estimate tier).
+- **Commercial Building** (SKU: COM-CONST) â€” Mid-rise commercial complexes, warehouses, retail fit-outs, and structural steel engineering (Starts at â‚±150,000.00).
+- **Renovation & Remodeling** (SKU: REVO&REMOD-CONST) â€” Full structural retrofitting, interior modernization, and heritage restoration (Starts at â‚±450,000.00).
+- **Architectural & Civil Works** (SKU: ARCHI&CIVIL_WORKS) â€” Blueprint drafting, structural analysis, site grading, and drainage infrastructure (Starts at â‚±40,000.00).
+- **Project Management** â€” End-to-end site supervision, quantity surveying, procurement scheduling, and safety compliance (Starts at â‚±40,000.00).
+
+## Construction Supply Catalog (WooCommerce Store)
+- **Portland Cement (Type 1) - 40kg Bag**: â‚±250.00 â€” ASTM C150 compliant high-strength general construction cement (`/product/portland-cement-type-1-40kg-bag/`).
+- **Washed River Sand (Per Ton / Yard)**: â‚±1,100.00 (Regular â‚±1,200.00) â€” Screened, silt-free fine aggregate for concrete and plastering (`/product/washed-river-sand-per-ton-yard/`).
+- **Crushed Gravel 3/4" (Per Ton / Yard)**: â‚±1,320.00 (Regular â‚±1,400.00) â€” High-density coarse aggregate for structural slabs, beams, and foundations (`/product/crushed-gravel-3-4-per-ton-yard/`).
+- **Construction & Development Services**: â‚±9,000.00 â€“ â‚±450,000.00 â€” Online service booking and retainer packages (`/product/construction-development-services/`).
+
+## Key URLs
+- Homepage: http://127.0.0.1:8000/
+- Services Page: http://127.0.0.1:8000/services/
+- Construction Services: http://127.0.0.1:8000/#construction-services
+- Material Shop & Aggregates: http://127.0.0.1:8000/#supply-catalog
+- Supply & Services Shop: http://127.0.0.1:8000/shop/
+- Cart: http://127.0.0.1:8000/cart/
+- Checkout: http://127.0.0.1:8000/checkout/
+- Sitemap: http://127.0.0.1:8000/sitemap.xml

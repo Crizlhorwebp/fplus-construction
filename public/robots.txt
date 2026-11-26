@@ -1,2 +1,19 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /wordpress/wp-admin/
+Allow: /wordpress/wp-admin/admin-ajax.php
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: http://127.0.0.1:8000/sitemap.xml
+# LLMs Context: http://127.0.0.1:8000/llms.txt

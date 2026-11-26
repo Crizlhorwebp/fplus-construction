@@ -1,34 +1,48 @@
-<x-public-layout title="Dispatch Cart — F+ Construction">
-    <section class="max-w-[1600px] mx-auto px-[5vw] pt-32 pb-24 border-b border-[var(--brand-line)]">
-        <div class="mb-10">
-            <div class="fx-table-sub">MATERIAL REQUISITION &amp; YARD DISPATCH</div>
-            <h1 class="fx-display-title text-[clamp(2.4rem,5vw,4.2rem)] text-zinc-950">
-                Dispatch <span style="color: var(--brand-primary);">Cart</span>
-            </h1>
-        </div>
+@php
+    $shopUrl = route('shop.index');
+    $checkoutUrl = route('checkout.index');
+    $cartCount = count($cartItems);
+@endphp
 
-        {{-- Member 3 Integration Hook: bind session/database cart items and checkout route --}}
-        <div class="border-2 border-zinc-900 bg-white p-8 md:p-12 shadow-[8px_8px_0px_#0F0F0F]">
-            <div class="max-w-xl">
-                <span class="inline-block bg-[#F2F1EC] border border-zinc-900 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider">
-                    0 Items Queued for Dispatch
-                </span>
-                <h2 class="mt-4 text-2xl font-extrabold text-zinc-950">
-                    Your material dispatch cart is currently empty.
-                </h2>
-                <p class="mt-2 text-sm text-zinc-600 leading-relaxed">
-                    Browse our ASTM-compliant Portland cement, washed river sand, and crushed 3/4" gravel catalog to queue materials for delivery across Iloilo and Panay Island.
-                </p>
-
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="{{ route('shop.index') }}" class="fx-pill-btn">
-                        Browse Materials Catalog &rarr;
-                    </a>
-                    <a href="{{ route('services.index') }}#quote-form" class="fx-pill-btn secondary">
-                        Request Engineering Quote
-                    </a>
+<x-public-layout
+    title="Material Requisition &amp; Cart — F+ CONSTRUCTION"
+    description="Manage your construction materials and aggregates requisition cart before scheduling Iloilo dump truck dispatch."
+    body-class="gw-cart-page woocommerce-cart"
+>
+<main class="wp-block-group gw-cart-section" style="padding-top:48px;padding-bottom:80px">
+    <div class="gw-container">
+        <div class="gw-chapter-bar" style="margin-bottom:32px;">
+            <div>
+                <div class="gw-chapter-meta">
+                    <span>[ 07 / REQUISITION &amp; DISPATCH CART ]</span>
+                    <span>·</span>
+                    <span>ILOILO MATERIALS &amp; AGGREGATES</span>
                 </div>
+                <h1 class="gw-chapter-title" style="margin-top:6px;">Your Requisition Cart.</h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <a href="{{ $shopUrl }}" class="gw-btn-ghost" style="padding:10px 18px;font-size:13px;">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Continue Shopping</span>
+                </a>
+                @if ($cartCount > 0)
+                    <a href="{{ $checkoutUrl }}" class="gw-btn-amber" style="padding:10px 22px;font-size:13px;" title="Proceed to Checkout and schedule truck dispatch">
+                        <span>Proceed to Checkout</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                @endif
             </div>
         </div>
-    </section>
+
+        @if ($errors->any())
+            <div class="woocommerce-error" role="alert">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <div class="woocommerce">
+            @include('cart.partials.table', ['cartItems' => $cartItems, 'cartTotal' => $cartTotal])
+        </div>
+    </div>
+</main>
 </x-public-layout>
