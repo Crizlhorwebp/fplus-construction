@@ -82,7 +82,7 @@ class CheckoutController extends Controller
             $paymentProofPath = $request->file('payment_proof')->store('payment_proofs', 'public');
         }
 
-        $fullAddress = trim($validated['delivery_address']) . ', ' . $validated['delivery_province'] . ', Panay Island';
+        $fullAddress = trim($validated['delivery_address']).', '.$validated['delivery_province'].', Panay Island';
 
         try {
             $order = DB::transaction(function () use ($summary, $validated, $fullAddress, $paymentProofPath): Order {
@@ -96,7 +96,7 @@ class CheckoutController extends Controller
                         ->lockForUpdate()
                         ->first();
 
-                    if (! $product || $product->stock_qty < $item['quantity']) {
+                    if (!$product || $product->stock_qty < $item['quantity']) {
                         $available = $product?->stock_qty ?? 0;
                         throw new RuntimeException("Insufficient stock for {$item['product']->name} (available: {$available}).");
                     }
@@ -193,10 +193,10 @@ class CheckoutController extends Controller
             $nextSeq = ((int) $matches[1]) + 1;
         }
 
-        $candidate = $prefix . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+        $candidate = $prefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
 
         while (Order::where('order_number', $candidate)->exists()) {
-            $candidate = $prefix . Str::upper(Str::random(5));
+            $candidate = $prefix.Str::upper(Str::random(5));
         }
 
         return $candidate;
