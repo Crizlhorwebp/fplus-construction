@@ -2,144 +2,103 @@
 
 namespace App\Support;
 
+use App\Models\ServiceInquiry;
+use App\Models\StorefrontOrder;
+use App\Models\StorefrontProduct;
+use App\Models\StorefrontProductVariation;
+use App\Models\User;
+use Database\Seeders\GwapoStorefrontSeeder;
 use Illuminate\Support\Str;
 
 class FplusCatalog
 {
     /**
-     * Default Final Checkpoint v2.4.0 products keyed by numeric ID.
-     *
-     * @return array<int, array<string, mixed>>
+     * Ensure storefront tables are seeded once in fresh databases (tests/installs).
      */
-    public static function defaults(): array
+    public static function ensureSeeded(): void
+    {
+        if (StorefrontProduct::count() === 0) {
+            (new GwapoStorefrontSeeder)->run();
+        }
+    }
+
+    /**
+     * Format a StorefrontProduct model (with its variations) to array.
+     *
+     * @return array<string, mixed>
+     */
+    private static function formatProduct(StorefrontProduct $product): array
     {
         return [
-            56 => [
-                'id' => 56,
-                'name' => 'Portland Cement (Type 1) – 40kg Bag',
-                'slug' => 'portland-cement-type-1-40kg-bag',
-                'category' => 'cement',
-                'category_label' => 'CEMENT & BINDERS',
-                'sku' => 'ASTM-C150-01',
-                'regular_price' => 250.00,
-                'sale_price' => null,
-                'price' => 250.00,
-                'in_stock' => true,
-                'is_service' => false,
-                'is_steel' => false,
-                'image' => 'uploads/2026/08/785200385_1581042726990281_5256494918180385780_n.jpg',
-                'short_description' => 'ASTM C150 compliant high-strength Type 1 hydraulic cement for structural slabs, columns, beams, plastering, and masonry works.',
-            ],
-            61 => [
-                'id' => 61,
-                'name' => 'Washed River Sand (Per Ton / Yard)',
-                'slug' => 'washed-river-sand-per-ton-yard',
-                'category' => 'sand',
-                'category_label' => 'AGGREGATES & RIVER SAND',
-                'sku' => 'ASTM-C33-SAND',
-                'regular_price' => 1200.00,
-                'sale_price' => 1100.00,
-                'price' => 1100.00,
-                'in_stock' => true,
-                'is_service' => false,
-                'is_steel' => false,
-                'image' => 'uploads/2026/08/789561707_2990555297952245_4550339633702886744_n.jpg',
-                'short_description' => 'Double-screened, low-silt washed river sand ideal for high-strength concrete batching, mortar joints, and smooth architectural plastering.',
-            ],
-            65 => [
-                'id' => 65,
-                'name' => 'Crushed Gravel 3/4" (Per Ton / Yard)',
-                'slug' => 'crushed-gravel-3-4-per-ton-yard',
-                'category' => 'gravel',
-                'category_label' => 'AGGREGATES & GRAVEL',
-                'sku' => 'ASTM-C33-GRVL',
-                'regular_price' => 1400.00,
-                'sale_price' => 1320.00,
-                'price' => 1320.00,
-                'in_stock' => true,
-                'is_service' => false,
-                'is_steel' => false,
-                'image' => 'uploads/2026/08/gravel.webp',
-                'short_description' => 'Angular quarry-crushed 3/4" structural aggregate engineered for maximum mechanical interlock in heavy foundations, footings, and roadways.',
-            ],
-            112 => [
-                'id' => 112,
-                'name' => 'Deformed Steel Bar 16mm x 6m (Grade 40)',
-                'slug' => 'deformed-steel-bar-16mm-x-6m-grade-40',
-                'category' => 'steel',
-                'category_label' => 'STRUCTURAL STEEL & REBAR',
-                'sku' => 'PNS49-16MM',
-                'regular_price' => 485.00,
-                'sale_price' => null,
-                'price' => 485.00,
-                'in_stock' => true,
-                'is_service' => false,
-                'is_steel' => true,
-                'image' => 'uploads/2026/08/deformed-steelbar-16mm-x-6m-grade-40.png',
-                'short_description' => 'PNS 49 certified high-tensile hot-rolled ribbed rebar engineered for reinforced concrete columns, tie beams, and seismic foundations.',
-            ],
-            96 => [
-                'id' => 96,
-                'name' => 'Construction & Development Services',
-                'slug' => 'construction-development-services',
-                'category' => 'service',
-                'category_label' => 'ENGINEERING & CONTRACTING',
-                'sku' => 'RSDTL-CONST',
-                'regular_price' => 9000.00,
-                'sale_price' => null,
-                'price' => 9000.00,
-                'in_stock' => true,
-                'is_service' => true,
-                'is_steel' => false,
-                'image' => 'uploads/2026/08/ni.jpg',
-                'short_description' => 'Professional construction, renovation, architectural design, and project management services across Residential, Commercial, Civil, and Turnkey Supervision.',
-                'tiers' => [
-                    ['code' => 'RSDTL-CONST', 'name' => 'Residential Construction', 'price' => 9000.00, 'unit' => 'Per sq.m (Base Tier)'],
-                    ['code' => 'ARCHI&CIVIL_WORKS', 'name' => 'Architectural & Civil Works', 'price' => 40000.00, 'unit' => 'Blueprint & Grading Tier'],
-                    ['code' => 'PROJ-MANAGEMENT', 'name' => 'Project Management & QA/QC', 'price' => 40000.00, 'unit' => 'Milestone Retainer'],
-                    ['code' => 'COM-CONST', 'name' => 'Commercial Building', 'price' => 150000.00, 'unit' => 'Mobilization Tier'],
-                    ['code' => 'REVO&REMOD-CONST', 'name' => 'Renovation & Remodeling', 'price' => 450000.00, 'unit' => 'Retrofit Package'],
-                ],
-            ],
+            'id' => (int) $product->id,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'product_type' => $product->product_type,
+            'category' => $product->category,
+            'category_label' => $product->category_label,
+            'sku' => $product->sku,
+            'regular_price' => (float) $product->regular_price,
+            'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
+            'price' => (float) $product->price,
+            'in_stock' => (bool) $product->in_stock,
+            'is_service' => $product->product_type === 'variable' || $product->category === 'service',
+            'is_steel' => (bool) $product->is_steel,
+            'image' => $product->image,
+            'short_description' => $product->short_description,
+            'description' => $product->description,
+            'variations' => $product->variations->map(fn (StorefrontProductVariation $v): array => [
+                'id' => (int) $v->id,
+                'product_id' => (int) $v->product_id,
+                'attribute_name' => $v->attribute_name,
+                'attribute_value' => $v->attribute_value,
+                'sku' => $v->sku,
+                'regular_price' => (float) $v->regular_price,
+                'sale_price' => $v->sale_price !== null ? (float) $v->sale_price : null,
+                'price' => (float) $v->price,
+                'in_stock' => (bool) $v->in_stock,
+                'image' => $v->image,
+                'description' => $v->description,
+            ])->all(),
         ];
     }
 
     /**
-     * Return all products merged with any session admin edits/additions.
+     * Return all storefront products indexed by numeric ID.
      *
      * @return array<int, array<string, mixed>>
      */
-    public static function allProducts(): array
+    public static function allProducts(string $orderBy = 'id'): array
     {
-        $products = self::defaults();
-        $custom = session('gwapo_custom_products', []);
-        $overrides = session('gwapo_product_overrides', []);
+        self::ensureSeeded();
 
-        foreach ($custom as $id => $item) {
-            $products[(int) $id] = $item;
+        $query = StorefrontProduct::with('variations');
+        $query = $orderBy === 'title' ? $query->orderBy('name') : $query->orderBy('id');
+
+        $result = [];
+        foreach ($query->get() as $product) {
+            $result[(int) $product->id] = self::formatProduct($product);
         }
 
-        foreach ($overrides as $id => $patch) {
-            $intId = (int) $id;
-            if (isset($products[$intId])) {
-                $products[$intId] = array_merge($products[$intId], $patch);
-            }
-        }
-
-        return $products;
+        return $result;
     }
 
     /**
-     * Return material products only (excluding construction services).
+     * Return material products only (excluding Construction & Development Services ID 96).
      *
      * @return array<int, array<string, mixed>>
      */
     public static function materials(): array
     {
-        return array_values(array_filter(
-            self::allProducts(),
-            fn (array $item): bool => empty($item['is_service'])
-        ));
+        self::ensureSeeded();
+
+        return StorefrontProduct::with('variations')
+            ->where('id', '!=', 96)
+            ->where('category', '!=', 'service')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (StorefrontProduct $p): array => self::formatProduct($p))
+            ->values()
+            ->all();
     }
 
     /**
@@ -149,186 +108,204 @@ class FplusCatalog
      */
     public static function findBySlug(string $slug): ?array
     {
-        foreach (self::allProducts() as $product) {
-            if ($product['slug'] === $slug) {
-                return $product;
-            }
-        }
+        self::ensureSeeded();
 
-        return null;
+        $product = StorefrontProduct::with('variations')->where('slug', $slug)->first();
+
+        return $product ? self::formatProduct($product) : null;
     }
 
     /**
-     * Find a single product or service by numeric ID.
+     * Find a single product by numeric ID.
      *
      * @return array<string, mixed>|null
      */
     public static function findById(int $id): ?array
     {
-        return self::allProducts()[$id] ?? null;
+        self::ensureSeeded();
+
+        $product = StorefrontProduct::with('variations')->find($id);
+
+        return $product ? self::formatProduct($product) : null;
     }
 
     /**
-     * Update an existing product's pricing and stock status in session.
+     * Update an existing product's pricing and stock status in MySQL.
      *
      * @return array<string, mixed>|null
      */
     public static function updateProduct(int $id, string $regularPrice, string $salePrice, string $stockStatus): ?array
     {
-        $product = self::findById($id);
+        self::ensureSeeded();
+
+        $product = StorefrontProduct::with('variations')->find($id);
         if (! $product) {
             return null;
         }
 
-        $reg = is_numeric($regularPrice) ? (float) $regularPrice : (float) $product['regular_price'];
+        $reg = is_numeric($regularPrice) ? (float) $regularPrice : (float) $product->regular_price;
         $sale = ($salePrice !== '' && is_numeric($salePrice)) ? (float) $salePrice : null;
 
-        $overrides = session('gwapo_product_overrides', []);
-        $overrides[$id] = [
+        $product->update([
             'regular_price' => $reg,
             'sale_price' => $sale,
             'price' => $sale !== null ? $sale : $reg,
             'in_stock' => $stockStatus === 'instock',
-        ];
-        session(['gwapo_product_overrides' => $overrides]);
+        ]);
 
-        return self::findById($id);
+        return self::formatProduct($product->fresh('variations'));
     }
 
     /**
-     * Add a new material product to the session catalog.
+     * Add a new material product to the MySQL catalog.
      *
      * @return array<string, mixed>
      */
-    public static function addProduct(string $title, float $price, string $stockStatus, string $description): array
+    public static function addProduct(string $title, float $price, string $stockStatus, string $description = ''): array
     {
-        $all = self::allProducts();
-        $nextId = max(array_keys($all)) + 1;
-        $slug = Str::slug($title).'-'.$nextId;
+        self::ensureSeeded();
 
-        $item = [
-            'id' => $nextId,
+        $baseSlug = Str::slug($title) ?: 'construction-material';
+        $slug = $baseSlug;
+        $suffix = 2;
+        while (StorefrontProduct::where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$suffix;
+            $suffix++;
+        }
+
+        $lower = strtolower($title);
+        $category = 'all';
+        $categoryLabel = 'CONSTRUCTION SUPPLY';
+        $image = 'uploads/2026/08/deformed-steelbar-16mm-x-6m-grade-40.png';
+        $isSteel = false;
+
+        if (str_contains($lower, 'cement')) {
+            $category = 'cement';
+            $categoryLabel = 'CEMENT & BINDERS';
+            $image = 'uploads/2026/08/785200385_1581042726990281_5256494918180385780_n.jpg';
+        } elseif (str_contains($lower, 'sand')) {
+            $category = 'sand';
+            $categoryLabel = 'AGGREGATES & RIVER SAND';
+            $image = 'uploads/2026/08/789561707_2990555297952245_4550339633702886744_n.jpg';
+        } elseif (str_contains($lower, 'gravel')) {
+            $category = 'gravel';
+            $categoryLabel = 'AGGREGATES & GRAVEL';
+            $image = 'uploads/2026/08/gravel.webp';
+        } elseif (str_contains($lower, 'steel') || str_contains($lower, 'rebar')) {
+            $category = 'steel';
+            $categoryLabel = 'STRUCTURAL STEEL & REBAR';
+            $isSteel = true;
+        }
+
+        $created = StorefrontProduct::create([
             'name' => $title,
             'slug' => $slug,
-            'category' => 'steel',
-            'category_label' => 'CONSTRUCTION SUPPLY',
-            'sku' => 'FPC-'.$nextId,
+            'product_type' => 'simple',
+            'category' => $category,
+            'category_label' => $categoryLabel,
+            'sku' => strtoupper(Str::limit($baseSlug, 12, '')),
             'regular_price' => $price,
             'sale_price' => null,
             'price' => $price,
             'in_stock' => $stockStatus === 'instock',
-            'is_service' => false,
-            'is_steel' => false,
-            'image' => 'uploads/2026/08/deformed-steelbar-16mm-x-6m-grade-40.png',
-            'short_description' => $description !== '' ? $description : 'PNS and ASTM certified construction materials for Iloilo projects.',
-        ];
+            'is_steel' => $isSteel,
+            'image' => $image,
+            'short_description' => null,
+            'description' => $description !== '' ? $description : 'PNS and ASTM certified construction materials from F+ Construction Dumangas Yard.',
+        ]);
 
-        $custom = session('gwapo_custom_products', []);
-        $custom[$nextId] = $item;
-        session(['gwapo_custom_products' => $custom]);
-
-        return $item;
+        return self::formatProduct($created->load('variations'));
     }
 
     /**
-     * Get raw cart quantities keyed by cart item key.
-     *
-     * @return array<string, array{key: string, product_id: int, quantity: int}>
+     * Current total items count in the session requisition cart.
      */
-    public static function rawCart(): array
-    {
-        return session('gwapo_cart', []);
-    }
-
-    /**
-     * Get enriched cart line items with totals.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public static function cartItems(): array
-    {
-        $items = [];
-
-        foreach (self::rawCart() as $key => $entry) {
-            $product = self::findById((int) ($entry['product_id'] ?? 0));
-            if (! $product) {
-                continue;
-            }
-
-            $qty = max(1, (int) ($entry['quantity'] ?? 1));
-            $unitPrice = (float) $product['price'];
-
-            $items[] = [
-                'key' => $key,
-                'product' => $product,
-                'quantity' => $qty,
-                'unit_price' => $unitPrice,
-                'line_total' => $unitPrice * $qty,
-            ];
-        }
-
-        return $items;
-    }
-
     public static function cartCount(): int
     {
+        $cart = session('gwapo_cart', []);
         $count = 0;
 
-        foreach (self::rawCart() as $entry) {
-            $count += max(0, (int) ($entry['quantity'] ?? 0));
+        foreach ($cart as $entry) {
+            $qty = is_array($entry) ? (int) ($entry['qty'] ?? 0) : (int) $entry;
+            $count += max(0, $qty);
         }
 
         return $count;
     }
 
-    public static function cartTotal(): float
+    /**
+     * Add an item (simple product or variation) to the session cart.
+     *
+     * @param  array<string, string>  $attributes
+     */
+    public static function addToCart(int $productId, int $quantity = 1, int $variationId = 0, array $attributes = []): ?string
     {
-        $total = 0.0;
+        self::ensureSeeded();
 
-        foreach (self::cartItems() as $item) {
-            $total += (float) $item['line_total'];
-        }
-
-        return $total;
-    }
-
-    public static function addToCart(int $productId, int $quantity = 1): ?string
-    {
-        $product = self::findById($productId);
-        if (! $product || ! $product['in_stock']) {
+        $product = StorefrontProduct::with('variations')->find($productId);
+        if (! $product || ! $product->in_stock) {
             return null;
         }
 
-        $cart = self::rawCart();
-        $key = 'item_'.$productId;
-        $qty = max(1, $quantity);
-
-        if (isset($cart[$key])) {
-            $cart[$key]['quantity'] += $qty;
+        $resolvedVariationId = $variationId;
+        if ($product->product_type === 'variable') {
+            $variation = null;
+            if ($resolvedVariationId > 0) {
+                $variation = $product->variations->firstWhere('id', $resolvedVariationId);
+            }
+            if (! $variation && ! empty($attributes)) {
+                $attrVal = (string) ($attributes['attribute_services'] ?? reset($attributes) ?: '');
+                if ($attrVal !== '') {
+                    $variation = $product->variations->firstWhere('attribute_value', $attrVal);
+                }
+            }
+            if (! $variation) {
+                $variation = $product->variations->first();
+            }
+            if (! $variation || ! $variation->in_stock) {
+                return null;
+            }
+            $resolvedVariationId = (int) $variation->id;
         } else {
-            $cart[$key] = [
-                'key' => $key,
-                'product_id' => $productId,
-                'quantity' => $qty,
-            ];
+            $resolvedVariationId = 0;
         }
+
+        $key = $resolvedVariationId > 0
+            ? 'gw_'.$productId.'_'.$resolvedVariationId
+            : 'gw_'.$productId;
+
+        $cart = session('gwapo_cart', []);
+        $existingQty = isset($cart[$key])
+            ? (is_array($cart[$key]) ? (int) ($cart[$key]['qty'] ?? 0) : (int) $cart[$key])
+            : 0;
+
+        $cart[$key] = [
+            'product_id' => $productId,
+            'variation_id' => $resolvedVariationId,
+            'qty' => $existingQty + max(1, $quantity),
+        ];
 
         session(['gwapo_cart' => $cart]);
 
         return $key;
     }
 
-    public static function removeFromCart(string $cartItemKey = '', int $productId = 0): bool
+    /**
+     * Remove a cart line item by cart_item_key or product_id.
+     */
+    public static function removeFromCart(?string $cartKey = null, int $productId = 0): bool
     {
-        $cart = self::rawCart();
+        $cart = session('gwapo_cart', []);
         $removed = false;
 
-        if ($cartItemKey !== '' && isset($cart[$cartItemKey])) {
-            unset($cart[$cartItemKey]);
+        if ($cartKey && isset($cart[$cartKey])) {
+            unset($cart[$cartKey]);
             $removed = true;
         } elseif ($productId > 0) {
             foreach ($cart as $k => $entry) {
-                if ((int) ($entry['product_id'] ?? 0) === $productId) {
+                $entryProdId = is_array($entry) ? (int) ($entry['product_id'] ?? 0) : 0;
+                $entryVarId = is_array($entry) ? (int) ($entry['variation_id'] ?? 0) : 0;
+                if ($entryProdId === $productId || $entryVarId === $productId || $k === 'gw_'.$productId) {
                     unset($cart[$k]);
                     $removed = true;
                     break;
@@ -342,25 +319,26 @@ class FplusCatalog
     }
 
     /**
-     * Update quantities in the cart; removes items set to <= 0.
+     * Bulk update quantities in the session cart.
      *
      * @param  array<string, mixed>  $quantities
      */
     public static function updateCartQuantities(array $quantities): void
     {
-        $cart = self::rawCart();
+        $cart = session('gwapo_cart', []);
 
         foreach ($quantities as $key => $rawQty) {
-            $cleanKey = (string) $key;
-            if (! isset($cart[$cleanKey])) {
+            if (! isset($cart[$key])) {
                 continue;
             }
 
-            $qty = (int) $rawQty;
+            $qty = max(0, (int) preg_replace('/[^0-9]/', '', (string) $rawQty));
             if ($qty <= 0) {
-                unset($cart[$cleanKey]);
+                unset($cart[$key]);
+            } elseif (is_array($cart[$key])) {
+                $cart[$key]['qty'] = $qty;
             } else {
-                $cart[$cleanKey]['quantity'] = $qty;
+                $cart[$key] = ['product_id' => (int) str_replace('gw_', '', (string) $key), 'variation_id' => 0, 'qty' => $qty];
             }
         }
 
@@ -373,56 +351,159 @@ class FplusCatalog
     }
 
     /**
-     * Return inquiries stored in session, seeded with authentic sample dossiers.
+     * Expanded cart items for Cart & Checkout rendering.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function cartItems(): array
+    {
+        self::ensureSeeded();
+
+        $cart = session('gwapo_cart', []);
+        $items = [];
+
+        foreach ($cart as $key => $entry) {
+            if (is_array($entry)) {
+                $productId = (int) ($entry['product_id'] ?? 0);
+                $variationId = (int) ($entry['variation_id'] ?? 0);
+                $qty = (int) ($entry['qty'] ?? 0);
+            } else {
+                $productId = (int) str_replace('gw_', '', (string) $key);
+                $variationId = 0;
+                $qty = (int) $entry;
+            }
+
+            $product = $productId > 0 ? StorefrontProduct::with('variations')->find($productId) : null;
+            if (! $product || $qty <= 0) {
+                continue;
+            }
+
+            $formatted = self::formatProduct($product);
+            $unitPrice = (float) $product->price;
+            $displayName = $product->name;
+            $displayImage = $product->image;
+            $displaySku = $product->sku;
+            $variationLabel = null;
+
+            if ($variationId > 0) {
+                $variation = $product->variations->firstWhere('id', $variationId);
+                if ($variation) {
+                    $unitPrice = (float) $variation->price;
+                    $displayName = $product->name.' - '.$variation->attribute_value;
+                    $displayImage = $variation->image;
+                    $displaySku = $variation->sku ?: $displaySku;
+                    $variationLabel = $variation->attribute_value;
+                }
+            }
+
+            $items[] = [
+                'key' => (string) $key,
+                'product_id' => (int) $product->id,
+                'variation_id' => $variationId,
+                'variation_label' => $variationLabel,
+                'display_name' => $displayName,
+                'display_image' => $displayImage,
+                'display_sku' => $displaySku,
+                'product' => $formatted,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'line_total' => $unitPrice * $qty,
+            ];
+        }
+
+        return $items;
+    }
+
+    public static function cartTotal(): float
+    {
+        $total = 0.0;
+        foreach (self::cartItems() as $item) {
+            $total += (float) $item['line_total'];
+        }
+
+        return $total;
+    }
+
+    /**
+     * Format a ServiceInquiry model into portal view array.
+     *
+     * @return array<string, mixed>
+     */
+    private static function formatInquiry(ServiceInquiry $inquiry): array
+    {
+        $dt = $inquiry->submitted_at ?? $inquiry->created_at ?? now();
+
+        return [
+            'id' => (int) $inquiry->id,
+            'user_id' => $inquiry->user_id,
+            'client_name' => $inquiry->client_name,
+            'client_phone' => $inquiry->client_phone,
+            'client_email' => $inquiry->client_email,
+            'project_scope' => $inquiry->project_scope,
+            'project_notes' => $inquiry->project_notes,
+            'status' => $inquiry->status,
+            'admin_notes' => $inquiry->admin_notes ?? '',
+            'date' => $dt->format('M j, Y · g:i A'),
+        ];
+    }
+
+    /**
+     * Return all service inquiries ordered newest first.
      *
      * @return array<int, array<string, mixed>>
      */
     public static function inquiries(): array
     {
-        if (! session()->has('gwapo_inquiries')) {
-            session(['gwapo_inquiries' => [
-                101 => [
-                    'id' => 101,
-                    'client_name' => 'Engr. Roberto Delgado',
-                    'client_phone' => '0917 555 1234',
-                    'client_email' => 'client@fplus.ph',
-                    'project_scope' => 'Residential Construction (RSDTL-CONST)',
-                    'project_notes' => 'Two-Storey Contemporary Residential Villa (320 sq.m floor area). Site located in Ermita, Dumangas, Iloilo. Requesting complete structural BOQ and architectural plan review.',
-                    'status' => 'In Estimation',
-                    'admin_notes' => 'Preliminary BOQ calculated at ₱5.2M. Structural blueprints scheduled for lead civil engineer sign-off this Friday.',
-                    'date' => 'Oct 25, 2026 · 10:15 AM',
-                ],
-                102 => [
-                    'id' => 102,
-                    'client_name' => 'Clarisse Montinola',
-                    'client_phone' => '0920 888 4321',
-                    'client_email' => 'cmontinola@agrocomplex.ph',
-                    'project_scope' => 'Commercial Building (COM-CONST)',
-                    'project_notes' => 'Pre-engineered steel warehouse and cold storage facility (1,500 sq.m). Heavy foundation slab, retaining wall, and drainage civil works required.',
-                    'status' => 'Pending Review',
-                    'admin_notes' => '',
-                    'date' => 'Oct 28, 2026 · 02:40 PM',
-                ],
-            ]]);
-        }
+        self::ensureSeeded();
 
-        return array_values(session('gwapo_inquiries', []));
+        return ServiceInquiry::query()
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (ServiceInquiry $inq): array => self::formatInquiry($inq))
+            ->all();
     }
 
     /**
-     * Record a new inquiry into session storage.
+     * Return inquiries matching an authenticated user's ID or email.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function inquiriesForUser(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        self::ensureSeeded();
+
+        return ServiceInquiry::query()
+            ->where(function ($q) use ($user): void {
+                $q->where('user_id', $user->id)
+                    ->orWhereRaw('LOWER(client_email) = ?', [strtolower($user->email)]);
+            })
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (ServiceInquiry $inq): array => self::formatInquiry($inq))
+            ->all();
+    }
+
+    /**
+     * Persist a new inquiry in MySQL.
      *
      * @param  array<string, string>  $data
      * @return array<string, mixed>
      */
-    public static function addInquiry(array $data): array
+    public static function addInquiry(array $data, ?int $userId = null): array
     {
-        self::inquiries();
-        $existing = session('gwapo_inquiries', []);
-        $nextId = empty($existing) ? 101 : (max(array_keys($existing)) + 1);
+        self::ensureSeeded();
 
-        $record = [
-            'id' => $nextId,
+        if ($userId === null) {
+            $matchedId = User::whereRaw('LOWER(email) = ?', [strtolower($data['client_email'])])->value('id');
+            $userId = $matchedId !== null ? (int) $matchedId : null;
+        }
+
+        $record = ServiceInquiry::create([
+            'user_id' => $userId,
             'client_name' => $data['client_name'],
             'client_phone' => $data['client_phone'],
             'client_email' => $data['client_email'],
@@ -430,133 +511,226 @@ class FplusCatalog
             'project_notes' => $data['project_notes'],
             'status' => 'Pending Review',
             'admin_notes' => '',
-            'date' => now()->format('M j, Y · g:i A'),
-        ];
+            'submitted_at' => now(),
+        ]);
 
-        $existing = [$nextId => $record] + $existing;
-        session(['gwapo_inquiries' => $existing]);
-
-        return $record;
+        return self::formatInquiry($record);
     }
 
     public static function updateInquiry(int $inquiryId, string $status, string $adminNotes): bool
     {
-        self::inquiries();
-        $existing = session('gwapo_inquiries', []);
+        self::ensureSeeded();
 
-        if (! isset($existing[$inquiryId])) {
+        $inquiry = ServiceInquiry::find($inquiryId);
+        if (! $inquiry) {
             return false;
         }
 
-        $existing[$inquiryId]['status'] = $status;
-        $existing[$inquiryId]['admin_notes'] = $adminNotes;
-        session(['gwapo_inquiries' => $existing]);
+        $inquiry->update([
+            'status' => $status,
+            'admin_notes' => $adminNotes,
+        ]);
 
         return true;
     }
 
+    public static function statusMeta(string $status): array
+    {
+        $clean = str_replace('wc-', '', strtolower($status));
+
+        return match ($clean) {
+            'processing' => ['is-processing', 'Processing & Batching'],
+            'delivery', 'on-hold' => ['is-delivery', 'Out for Delivery'],
+            'completed' => ['is-completed', 'Completed / Delivered'],
+            'cancelled' => ['is-cancelled', 'Cancelled'],
+            default => ['is-pending', 'Pending Verification'],
+        };
+    }
+
     /**
-     * Return material orders stored in session, seeded with sample Iloilo hauls.
+     * Format a StorefrontOrder model into portal/checkout view array.
+     *
+     * @return array<string, mixed>
+     */
+    public static function formatOrder(StorefrontOrder $order): array
+    {
+        $dt = $order->placed_at ?? $order->created_at ?? now();
+        [$badgeClass, $badgeLabel] = self::statusMeta($order->status);
+
+        $addressParts = array_filter([
+            $order->billing_address_1,
+            $order->billing_address_2,
+            $order->billing_city,
+            trim($order->billing_state.' '.$order->billing_postcode),
+        ]);
+
+        $items = $order->items->map(fn ($item): array => [
+            'name' => $item->name,
+            'qty' => (int) $item->quantity,
+            'price' => '₱'.number_format((float) $item->unit_price, 2),
+            'total' => '₱'.number_format((float) $item->line_total, 2),
+        ])->all();
+
+        $summaryParts = array_map(fn (array $it): string => $it['qty'].'x '.$it['name'], $items);
+
+        return [
+            'id' => (int) $order->id,
+            'user_id' => $order->user_id,
+            'date' => $dt->format('F j, Y'),
+            'date_short' => $dt->format('M j, Y · g:i A'),
+            'status' => $order->status,
+            'badge_class' => $badgeClass,
+            'status_label' => $badgeLabel,
+            'total' => (float) $order->total_amount,
+            'total_formatted' => '₱'.number_format((float) $order->total_amount, 2),
+            'customer_name' => trim($order->billing_first_name.' '.$order->billing_last_name),
+            'customer_email' => $order->billing_email,
+            'customer_phone' => $order->billing_phone ?? '',
+            'shipping_address' => implode(', ', $addressParts),
+            'shipping_city' => $order->billing_city,
+            'payment_method' => $order->payment_method_title,
+            'customer_note' => $order->customer_note ?? '',
+            'items' => $items,
+            'items_summary' => implode(', ', $summaryParts),
+        ];
+    }
+
+    /**
+     * Return all storefront orders ordered newest first.
      *
      * @return array<int, array<string, mixed>>
      */
     public static function orders(): array
     {
-        if (! session()->has('gwapo_orders')) {
-            session(['gwapo_orders' => [
-                1001 => [
-                    'id' => 1001,
-                    'date' => 'Oct 26, 2026 · 08:30 AM',
-                    'status' => 'wc-delivery',
-                    'status_label' => 'Out for Delivery',
-                    'total' => 11900.00,
-                    'total_formatted' => '₱11,900.00',
-                    'customer_name' => 'Juan Dela Cruz',
-                    'customer_email' => 'client@fplus.ph',
-                    'customer_phone' => '+63 908 782 7867',
-                    'shipping_address' => 'Brgy. Ermita, Dumangas, Iloilo 5006',
-                    'payment_method' => 'Cash on Delivery (Dump Truck Yard Dispatch)',
-                    'items' => [
-                        ['name' => 'Portland Cement (Type 1) – 40kg Bag', 'qty' => 20, 'price' => '₱250.00', 'total' => '₱5,000.00'],
-                        ['name' => 'Washed River Sand (Per Ton / Yard)', 'qty' => 2, 'price' => '₱1,100.00', 'total' => '₱2,200.00'],
-                        ['name' => 'Crushed Gravel 3/4" (Per Ton / Yard)', 'qty' => 2, 'price' => '₱1,320.00', 'total' => '₱2,640.00'],
-                        ['name' => 'Deformed Steel Bar 16mm x 6m (Grade 40)', 'qty' => 4, 'price' => '₱485.00', 'total' => '₱1,940.00'],
-                    ],
-                ],
-            ]]);
-        }
+        self::ensureSeeded();
 
-        return array_values(session('gwapo_orders', []));
+        return StorefrontOrder::with('items')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (StorefrontOrder $order): array => self::formatOrder($order))
+            ->all();
     }
 
     /**
-     * Record a new order in session storage.
+     * Return orders matching an authenticated user's ID or email.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function ordersForUser(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        self::ensureSeeded();
+
+        return StorefrontOrder::with('items')
+            ->where(function ($q) use ($user): void {
+                $q->where('user_id', $user->id)
+                    ->orWhereRaw('LOWER(billing_email) = ?', [strtolower($user->email)]);
+            })
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (StorefrontOrder $order): array => self::formatOrder($order))
+            ->all();
+    }
+
+    /**
+     * Find a single order by numeric ID.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function findOrder(int $orderId): ?array
+    {
+        self::ensureSeeded();
+
+        $order = StorefrontOrder::with('items')->find($orderId);
+
+        return $order ? self::formatOrder($order) : null;
+    }
+
+    /**
+     * Persist a new order and line items into MySQL.
      *
      * @param  array<string, mixed>  $customerData
      * @param  array<int, array<string, mixed>>  $cartItems
      * @return array<string, mixed>
      */
-    public static function addOrder(array $customerData, array $cartItems): array
+    public static function addOrder(array $customerData, array $cartItems, ?int $userId = null): array
     {
-        self::orders();
-        $existing = session('gwapo_orders', []);
-        $nextId = empty($existing) ? 1001 : (max(array_keys($existing)) + 1);
+        self::ensureSeeded();
 
         $total = 0.0;
-        $lineItems = [];
         foreach ($cartItems as $entry) {
-            $lineTotal = (float) $entry['line_total'];
-            $total += $lineTotal;
-            $lineItems[] = [
-                'name' => $entry['product']['name'],
-                'qty' => $entry['quantity'],
-                'price' => '₱'.number_format((float) $entry['unit_price'], 2),
-                'total' => '₱'.number_format($lineTotal, 2),
-            ];
+            $total += (float) $entry['line_total'];
         }
 
-        $record = [
-            'id' => $nextId,
-            'date' => now()->format('M j, Y · g:i A'),
-            'status' => 'pending',
-            'status_label' => 'Pending Verification',
-            'total' => $total,
-            'total_formatted' => '₱'.number_format($total, 2),
-            'customer_name' => $customerData['customer_name'],
-            'customer_email' => $customerData['customer_email'],
-            'customer_phone' => $customerData['customer_phone'],
-            'shipping_address' => trim($customerData['delivery_address'].', '.$customerData['city'].', Iloilo'),
-            'payment_method' => $customerData['payment_method'],
-            'items' => $lineItems,
-        ];
+        $paymentTitle = match ($customerData['payment_method'] ?? 'cod') {
+            'cod' => 'Cash on delivery',
+            default => (string) ($customerData['payment_method'] ?? 'Cash on delivery'),
+        };
 
-        $existing = [$nextId => $record] + $existing;
-        session(['gwapo_orders' => $existing]);
+        $order = StorefrontOrder::create([
+            'user_id' => $userId,
+            'status' => 'processing',
+            'currency' => 'PHP',
+            'total_amount' => $total,
+            'payment_method' => $customerData['payment_method'] ?? 'cod',
+            'payment_method_title' => $paymentTitle,
+            'billing_first_name' => $customerData['billing_first_name'],
+            'billing_last_name' => $customerData['billing_last_name'],
+            'billing_company' => $customerData['billing_company'] ?? null,
+            'billing_address_1' => $customerData['billing_address_1'],
+            'billing_address_2' => $customerData['billing_address_2'] ?? null,
+            'billing_city' => $customerData['billing_city'],
+            'billing_state' => $customerData['billing_state'] ?? 'Iloilo',
+            'billing_postcode' => $customerData['billing_postcode'] ?? '5006',
+            'billing_country' => $customerData['billing_country'] ?? 'PH',
+            'billing_email' => $customerData['billing_email'],
+            'billing_phone' => $customerData['billing_phone'] ?? null,
+            'customer_note' => $customerData['order_comments'] ?? null,
+            'placed_at' => now(),
+        ]);
 
-        return $record;
+        foreach ($cartItems as $entry) {
+            $order->items()->create([
+                'product_id' => $entry['product_id'] ?? $entry['product']['id'],
+                'variation_id' => $entry['variation_id'] ?? 0,
+                'name' => $entry['display_name'] ?? $entry['product']['name'],
+                'quantity' => $entry['quantity'],
+                'unit_price' => $entry['unit_price'],
+                'line_total' => $entry['line_total'],
+            ]);
+        }
+
+        return self::formatOrder($order->fresh('items'));
     }
 
+    /**
+     * Update an existing order's fulfillment status in MySQL.
+     *
+     * @return array<string, mixed>|null
+     */
     public static function updateOrderStatus(int $orderId, string $status): ?array
     {
-        self::orders();
-        $existing = session('gwapo_orders', []);
+        self::ensureSeeded();
 
-        if (! isset($existing[$orderId])) {
+        $order = StorefrontOrder::with('items')->find($orderId);
+        if (! $order) {
             return null;
         }
 
-        $label = match ($status) {
-            'processing' => 'Processing & Batching',
-            'wc-delivery', 'delivery', 'on-hold' => 'Out for Delivery',
-            'completed' => 'Completed / Delivered',
-            'cancelled' => 'Cancelled',
-            default => 'Pending Verification',
+        $clean = str_replace('wc-', '', strtolower($status));
+        $normalized = match ($clean) {
+            'processing' => 'processing',
+            'delivery', 'on-hold' => 'wc-delivery',
+            'completed' => 'completed',
+            'cancelled' => 'cancelled',
+            default => 'pending',
         };
 
-        $existing[$orderId]['status'] = $status;
-        $existing[$orderId]['status_label'] = $label;
-        session(['gwapo_orders' => $existing]);
+        $order->update(['status' => $normalized]);
 
-        return $existing[$orderId];
+        return self::formatOrder($order->fresh('items'));
     }
 }

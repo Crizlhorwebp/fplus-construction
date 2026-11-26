@@ -63,7 +63,8 @@
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
 
-    <!-- Google Fonts: Syne, Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Base theme stylesheet + Google Fonts -->
+    <link rel="stylesheet" href="{{ asset('gwapo/style.css') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -75,15 +76,20 @@
     <link rel="stylesheet" href="{{ asset('gwapo/css/gwapo-tracker.css') }}" />
 
     <style>
-        /* Ensure responsive subpage forms & WooCommerce table compatibility without WP CSS */
-        .gw-cart-table { width: 100%; border-collapse: collapse; }
-        .gw-cart-table th, .gw-cart-table td { padding: 14px 16px; border-bottom: 1px solid var(--gw-border); text-align: left; }
-        .gw-cart-table th { font-family: var(--gw-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gw-text-muted); }
-        .gw-qty-input { width: 76px; background: var(--gw-bg); border: 1px solid var(--gw-border-strong); color: #fff; border-radius: 8px; padding: 6px 10px; font-family: var(--gw-font-mono); text-align: center; }
-        .gw-remove-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(239,68,68,0.35); color: #f87171; font-weight: 700; }
-        .gw-remove-btn:hover { background: rgba(239,68,68,0.16); color: #fff; }
-        .gw-cart-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: start; }
-        @media (max-width: 960px) { .gw-cart-layout { grid-template-columns: 1fr; } }
+        /* Layout helpers matching WordPress block/WooCommerce structural defaults */
+        .screen-reader-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        .woocommerce .col2-set { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 28px; }
+        @media (max-width: 900px) { .woocommerce .col2-set { grid-template-columns: 1fr; } }
+        .woocommerce form .form-row { margin-bottom: 16px; }
+        .woocommerce form .form-row-first { float: left; width: 48%; }
+        .woocommerce form .form-row-last { float: right; width: 48%; }
+        .woocommerce form .form-row-wide { clear: both; width: 100%; }
+        @media (max-width: 720px) { .woocommerce form .form-row-first, .woocommerce form .form-row-last { float: none; width: 100%; } }
+        .woocommerce ul.woocommerce-order-overview { display: flex; flex-wrap: wrap; gap: 24px; list-style: none; padding: 20px 24px; margin: 0 0 28px; background: var(--gw-bg-card); border: 1px solid var(--gw-border-strong); border-radius: var(--gw-radius-md); }
+        .woocommerce ul.woocommerce-order-overview li { border-right: 1px dashed var(--gw-border-strong); padding-right: 24px; font-size: 13px; color: var(--gw-text-muted); text-transform: uppercase; font-family: var(--gw-font-mono); }
+        .woocommerce ul.woocommerce-order-overview li:last-child { border-right: none; padding-right: 0; }
+        .woocommerce ul.woocommerce-order-overview li strong { display: block; margin-top: 6px; font-size: 16px; color: var(--gw-amber-bright); text-transform: none; }
+        .woocommerce-product-gallery img { width: 100%; border-radius: var(--gw-radius-lg); border: 1px solid var(--gw-border-strong); }
     </style>
 </head>
 <body class="{{ trim($bodyClass) }}">

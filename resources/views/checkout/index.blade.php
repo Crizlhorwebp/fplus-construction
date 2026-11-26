@@ -1,223 +1,278 @@
 @php
     $authUser = auth()->user();
-    $defaultName = old('customer_name', $authUser?->name ?? '');
-    $defaultEmail = old('customer_email', $authUser?->email ?? '');
-    $defaultPhone = old('customer_phone', $authUser?->phone ?? '');
-    $defaultAddress = old('delivery_address', $authUser?->address ?? '');
-    $defaultCity = old('city', 'Dumangas');
-    $defaultPayment = old('payment_method', 'Cash on Delivery (Dump Truck Yard Dispatch)');
+    $cartUrl = route('cart.index');
+    $defaultFirstName = old('billing_first_name', $authUser?->first_name ?? ($authUser ? (explode(' ', trim($authUser->name))[0] ?? '') : ''));
+    $defaultLastName = old('billing_last_name', $authUser?->last_name ?? ($authUser ? trim(substr($authUser->name, strlen(explode(' ', trim($authUser->name))[0] ?? ''))) : ''));
+    $defaultCompany = old('billing_company', $authUser?->company_name ?? '');
+    $defaultAddress1 = old('billing_address_1', $authUser?->billing_address_1 ?? ($authUser?->address ?? ''));
+    $defaultAddress2 = old('billing_address_2', '');
+    $defaultCity = old('billing_city', $authUser?->billing_city ?? '');
+    $defaultState = old('billing_state', $authUser?->billing_state ?? 'Iloilo');
+    $defaultPostcode = old('billing_postcode', $authUser?->billing_postcode ?? '5006');
+    $defaultPhone = old('billing_phone', $authUser?->phone ?? '');
+    $defaultEmail = old('billing_email', $authUser?->email ?? '');
 @endphp
 
 <x-public-layout
-    title="Requisition Checkout — F+ CONSTRUCTION"
-    description="Confirm site delivery coordinates and dispatch instructions for your F+ Construction material order."
-    body-class="woocommerce-checkout"
-    :hide-dispatch="true"
+    title="Project Dispatch &amp; Checkout — F+ CONSTRUCTION"
+    description="Enter your delivery coordinates in Iloilo and contact details. Fulfill via same-day dump truck dispatch and verified commercial invoices."
+    body-class="gw-checkout-page woocommerce-checkout"
 >
-<section class="gw-checkout-section">
-    <div class="gw-subpage-hero" style="padding:48px 0 36px;border-bottom:1px solid var(--gw-border);background:radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 55%);">
-        <div class="gw-container" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;">
+<main class="wp-block-group gw-checkout-section" style="padding-top:48px;padding-bottom:80px">
+    <div class="gw-container">
+        <div class="gw-chapter-bar" style="margin-bottom:32px;">
             <div>
-                <div class="gw-section-eyebrow" style="margin-bottom:10px;">
-                    <i class="fas fa-truck-loading" aria-hidden="true"></i> DISPATCH SCHEDULING &amp; CHECKOUT
+                <div class="gw-chapter-meta">
+                    <span>[ ORDER DISPATCH &amp; CHECKOUT ]</span>
+                    <span>·</span>
+                    <span>VERIFIED ILOILO SUPPLY FULFILLMENT</span>
                 </div>
-                <h1 class="gw-chapter-title" style="margin:0;">
-                    {{ $confirmedOrder ? 'Requisition Order Confirmed' : 'Requisition Checkout' }}
-                </h1>
-                <p class="gw-section-desc" style="margin:10px 0 0;max-width:620px;">
-                    {{ $confirmedOrder
-                        ? 'Your order has been logged for F+ Construction yard batching and delivery coordination across Iloilo.'
-                        : 'Enter recipient details and project site drop-off coordinates across Dumangas, Iloilo City, or Panay.' }}
-                </p>
+                <h1 class="gw-chapter-title" style="margin-top:6px;">Finalize Material Order.</h1>
             </div>
-            <a href="{{ route('cart.index') }}" class="gw-btn-ghost">
-                <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                <span>Back to Cart</span>
-            </a>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <p class="gw-chapter-desc">
+                    Enter your delivery coordinates in Iloilo and contact details. We fulfill via same-day dump truck dispatch and verified commercial invoices.
+                </p>
+                <a href="{{ $cartUrl }}" class="gw-btn-ghost" style="padding:10px 18px;font-size:13px;">
+                    <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                    <span>Review Cart</span>
+                </a>
+            </div>
         </div>
-    </div>
 
-    <div class="gw-container" style="padding-top:44px;padding-bottom:84px;">
         <div class="woocommerce">
             @if ($confirmedOrder)
-                <div class="woocommerce-message" role="status">
-                    <strong>Thank you! Material Requisition #{{ $confirmedOrder['id'] }} has been logged.</strong>
-                </div>
+                <div class="woocommerce-order">
+                    <p class="woocommerce-notice woocommerce-notice--success woocommerce-thankyou-order-received woocommerce-message">
+                        Thank you. Your order has been received.
+                    </p>
 
-                <div class="gw-portal-card" style="padding:32px;">
-                    <div class="gw-portal-card-header">
-                        <div>
-                            <div style="font-family:var(--gw-font-mono);font-size:12px;color:var(--gw-amber);text-transform:uppercase;">
-                                OFFICIAL F+ YARD DISPATCH VOUCHER
-                            </div>
-                            <h2 class="gw-portal-card-title" style="margin-top:6px;">
-                                Order #{{ $confirmedOrder['id'] }} — {{ $confirmedOrder['customer_name'] }}
-                            </h2>
-                        </div>
-                        <span class="gw-status-badge is-{{ str_replace('wc-', '', $confirmedOrder['status']) }}">
-                            {{ $confirmedOrder['status_label'] }}
-                        </span>
-                    </div>
+                    <ul class="woocommerce-order-overview woocommerce-thankyou-order-details order_details">
+                        <li class="woocommerce-order-overview__order order">
+                            Order number:
+                            <strong>{{ $confirmedOrder['id'] }}</strong>
+                        </li>
+                        <li class="woocommerce-order-overview__date date">
+                            Date:
+                            <strong>{{ $confirmedOrder['date'] }}</strong>
+                        </li>
+                        <li class="woocommerce-order-overview__email email">
+                            Email:
+                            <strong>{{ $confirmedOrder['customer_email'] }}</strong>
+                        </li>
+                        <li class="woocommerce-order-overview__total total">
+                            Total:
+                            <strong>{{ $confirmedOrder['total_formatted'] }}</strong>
+                        </li>
+                        <li class="woocommerce-order-overview__payment-method method">
+                            Payment method:
+                            <strong>{{ $confirmedOrder['payment_method'] }}</strong>
+                        </li>
+                    </ul>
 
-                    <div class="gw-portal-bento" style="margin-bottom:24px;">
-                        <div class="gw-portal-metric">
-                            <span class="gw-portal-metric-label">Order Date</span>
-                            <span style="font-weight:700;color:#fff;">{{ $confirmedOrder['date'] }}</span>
-                        </div>
-                        <div class="gw-portal-metric">
-                            <span class="gw-portal-metric-label">Delivery Coordinates</span>
-                            <span style="font-weight:600;color:#e2e8f0;">{{ $confirmedOrder['shipping_address'] }}</span>
-                        </div>
-                        <div class="gw-portal-metric">
-                            <span class="gw-portal-metric-label">Payment Terms</span>
-                            <span style="font-weight:600;color:#e2e8f0;">{{ $confirmedOrder['payment_method'] }}</span>
-                        </div>
-                        <div class="gw-portal-metric">
-                            <span class="gw-portal-metric-label">Requisition Total</span>
-                            <span class="gw-portal-metric-val" style="color:var(--gw-amber-bright);">{{ $confirmedOrder['total_formatted'] }}</span>
-                        </div>
-                    </div>
+                    <section class="woocommerce-order-details">
+                        <h2 class="woocommerce-order-details__title" style="font-family:var(--gw-font-display);color:#fff;margin-bottom:16px;">Order details</h2>
 
-                    <div class="gw-table-responsive">
-                        <table class="shop_table" cellspacing="0">
+                        <table class="woocommerce-table woocommerce-table--order-details shop_table order_details" cellspacing="0">
                             <thead>
                                 <tr>
-                                    <th>Material / Service</th>
-                                    <th>Quantity</th>
-                                    <th>Unit Price</th>
-                                    <th style="text-align:right;">Line Total</th>
+                                    <th class="woocommerce-table__product-name product-name">Product</th>
+                                    <th class="woocommerce-table__product-table product-total">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($confirmedOrder['items'] as $line)
-                                    <tr>
-                                        <td><strong>{{ $line['name'] }}</strong></td>
-                                        <td style="font-family:var(--gw-font-mono);">{{ $line['qty'] }}</td>
-                                        <td style="font-family:var(--gw-font-mono);">{{ $line['price'] }}</td>
-                                        <td style="text-align:right;font-family:var(--gw-font-mono);color:var(--gw-amber-bright);font-weight:700;">
-                                            {{ $line['total'] }}
+                                @foreach ($confirmedOrder['items'] as $item)
+                                    <tr class="woocommerce-table__line-item order_item">
+                                        <td class="woocommerce-table__product-name product-name">
+                                            {{ $item['name'] }}
+                                            <strong class="product-quantity">&times;&nbsp;{{ $item['qty'] }}</strong>
+                                        </td>
+                                        <td class="woocommerce-table__product-total product-total">
+                                            {{ $item['total'] }}
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th scope="row">Subtotal:</th>
+                                    <td>{{ $confirmedOrder['total_formatted'] }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Shipping:</th>
+                                    <td>Free shipping</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Payment method:</th>
+                                    <td>{{ $confirmedOrder['payment_method'] }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Total:</th>
+                                    <td><strong>{{ $confirmedOrder['total_formatted'] }}</strong></td>
+                                </tr>
+                            </tfoot>
                         </table>
-                    </div>
+                    </section>
 
-                    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
                         <a href="{{ route('portal') }}" class="gw-btn-ghost">
                             <i class="fas fa-user-circle" aria-hidden="true"></i>
                             <span>View in Client Portal</span>
                         </a>
                         <a href="{{ route('shop.index') }}" class="gw-btn-amber">
-                            <span>Order More Materials</span>
+                            <span>Continue Shopping</span>
                             <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
             @elseif (empty($cartItems))
-                <div class="woocommerce-info" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-                    <div>
-                        <strong style="color:#fff;">No materials queued for checkout.</strong>
-                        <p style="margin:6px 0 0;color:var(--gw-text-muted);font-size:14px;">
-                            Add construction materials or engineering services to your requisition cart first.
-                        </p>
-                    </div>
-                    <a href="{{ route('shop.index') }}" class="gw-btn-amber">
-                        <span>Go to Material Store</span>
-                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
+                <p class="cart-empty woocommerce-info">Your cart is currently empty.</p>
+                <p class="return-to-shop">
+                    <a class="button wc-backward" href="{{ route('shop.index') }}">Return to shop</a>
+                </p>
             @else
                 @if ($errors->any())
-                    <div class="woocommerce-error" role="alert">
-                        <strong>Please correct the checkout details below:</strong>
-                        <ul style="margin:8px 0 0 18px;padding:0;">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                    <ul class="woocommerce-error" role="alert">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 @endif
 
-                <form class="checkout woocommerce-checkout" method="POST" action="{{ route('checkout.store') }}">
+                <form name="checkout" method="POST" class="checkout woocommerce-checkout" action="{{ route('checkout.store') }}" aria-label="Checkout">
                     @csrf
-                    <div class="gw-cart-layout">
-                        <div>
-                            <h3>1. Site Contact &amp; Delivery Coordinates</h3>
-                            <div class="gw-form-grid">
-                                <div class="gw-form-group">
-                                    <label class="gw-form-label" for="customer_name">Recipient / Project Engineer Name *</label>
-                                    <input type="text" id="customer_name" name="customer_name" class="input-text" value="{{ $defaultName }}" placeholder="Engr. Juan Dela Cruz" required />
-                                </div>
-                                <div class="gw-form-group">
-                                    <label class="gw-form-label" for="customer_phone">Mobile Contact Number *</label>
-                                    <input type="text" id="customer_phone" name="customer_phone" class="input-text" value="{{ $defaultPhone }}" placeholder="0908 782 7867" required />
-                                </div>
-                                <div class="gw-form-group is-full">
-                                    <label class="gw-form-label" for="customer_email">Email for Dispatch Voucher *</label>
-                                    <input type="email" id="customer_email" name="customer_email" class="input-text" value="{{ $defaultEmail }}" placeholder="client@fplus.ph" required />
-                                </div>
-                                <div class="gw-form-group is-full">
-                                    <label class="gw-form-label" for="delivery_address">Project Site Street / Barangay / Landmark *</label>
-                                    <input type="text" id="delivery_address" name="delivery_address" class="input-text" value="{{ $defaultAddress }}" placeholder="Brgy. Ermita, National Highway" required />
-                                </div>
-                                <div class="gw-form-group is-full">
-                                    <label class="gw-form-label" for="city">Municipality / City (Iloilo &amp; Panay) *</label>
-                                    <input type="text" id="city" name="city" class="input-text" value="{{ $defaultCity }}" placeholder="Dumangas / Iloilo City" required />
+                    <div class="col2-set" id="customer_details">
+                        <div class="col-1">
+                            <div class="woocommerce-billing-fields">
+                                <h3>Billing details</h3>
+
+                                <div class="woocommerce-billing-fields__field-wrapper">
+                                    <p class="form-row form-row-first validate-required">
+                                        <label for="billing_first_name">First name <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_first_name" id="billing_first_name" value="{{ $defaultFirstName }}" required />
+                                    </p>
+
+                                    <p class="form-row form-row-last validate-required">
+                                        <label for="billing_last_name">Last name <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_last_name" id="billing_last_name" value="{{ $defaultLastName }}" required />
+                                    </p>
+
+                                    <p class="form-row form-row-wide">
+                                        <label for="billing_company">Company name (optional)</label>
+                                        <input type="text" class="input-text" name="billing_company" id="billing_company" value="{{ $defaultCompany }}" />
+                                    </p>
+
+                                    <p class="form-row form-row-wide address-field validate-required">
+                                        <label for="billing_country">Country / Region <abbr class="required" title="required">*</abbr></label>
+                                        <select name="billing_country" id="billing_country" required>
+                                            <option value="PH" @selected(old('billing_country', 'PH') === 'PH')>Philippines</option>
+                                        </select>
+                                    </p>
+
+                                    <p class="form-row address-field validate-required form-row-wide">
+                                        <label for="billing_address_1">Street address <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_address_1" id="billing_address_1" placeholder="House number and street name" value="{{ $defaultAddress1 }}" required />
+                                    </p>
+
+                                    <p class="form-row address-field form-row-wide">
+                                        <label for="billing_address_2">Apartment, suite, unit, etc. (optional)</label>
+                                        <input type="text" class="input-text" name="billing_address_2" id="billing_address_2" placeholder="Apartment, suite, unit, etc. (optional)" value="{{ $defaultAddress2 }}" />
+                                    </p>
+
+                                    <p class="form-row address-field validate-required form-row-wide">
+                                        <label for="billing_city">Town / City <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_city" id="billing_city" value="{{ $defaultCity }}" required />
+                                    </p>
+
+                                    <p class="form-row address-field validate-required form-row-first">
+                                        <label for="billing_state">Province <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_state" id="billing_state" value="{{ $defaultState }}" required />
+                                    </p>
+
+                                    <p class="form-row address-field validate-required form-row-last">
+                                        <label for="billing_postcode">Postcode / ZIP <abbr class="required" title="required">*</abbr></label>
+                                        <input type="text" class="input-text" name="billing_postcode" id="billing_postcode" value="{{ $defaultPostcode }}" required />
+                                    </p>
+
+                                    <p class="form-row form-row-wide validate-required validate-phone" style="clear:both;">
+                                        <label for="billing_phone">Phone <abbr class="required" title="required">*</abbr></label>
+                                        <input type="tel" class="input-text" name="billing_phone" id="billing_phone" value="{{ $defaultPhone }}" required />
+                                    </p>
+
+                                    <p class="form-row form-row-wide validate-required validate-email">
+                                        <label for="billing_email">Email address <abbr class="required" title="required">*</abbr></label>
+                                        <input type="email" class="input-text" name="billing_email" id="billing_email" value="{{ $defaultEmail }}" required />
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div>
-                            <h3>2. Order Review &amp; Settlement</h3>
-                            <table class="shop_table woocommerce-checkout-review-order-table" cellspacing="0" style="margin-bottom:20px;">
-                                <thead>
-                                    <tr>
-                                        <th>Material</th>
-                                        <th style="text-align:right;">Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($cartItems as $item)
-                                        <tr>
-                                            <td>
-                                                {{ $item['product']['name'] }}
-                                                <strong style="font-family:var(--gw-font-mono);color:var(--gw-amber);">&times; {{ $item['quantity'] }}</strong>
-                                            </td>
-                                            <td style="text-align:right;font-family:var(--gw-font-mono);font-weight:700;">
-                                                ₱{{ number_format((float) $item['line_total'], 2) }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>Total Payable</th>
-                                        <td style="text-align:right;font-family:var(--gw-font-mono);font-size:18px;font-weight:800;color:var(--gw-amber-bright);">
-                                            ₱{{ number_format((float) $cartTotal, 2) }}
+                        <div class="col-2">
+                            <div class="woocommerce-additional-fields">
+                                <h3>Additional information</h3>
+                                <div class="woocommerce-additional-fields__field-wrapper">
+                                    <p class="form-row notes" id="order_comments_field">
+                                        <label for="order_comments">Order notes (optional)</label>
+                                        <textarea name="order_comments" class="input-text" id="order_comments" placeholder="Notes about your order, e.g. special notes for delivery." rows="4">{{ old('order_comments') }}</textarea>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 id="order_review_heading">Your order</h3>
+
+                    <div id="order_review" class="woocommerce-checkout-review-order">
+                        <table class="shop_table woocommerce-checkout-review-order-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th class="product-name">Product</th>
+                                    <th class="product-total">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($cartItems as $item)
+                                    <tr class="cart_item">
+                                        <td class="product-name">
+                                            {{ $item['display_name'] ?? $item['product']['name'] }}&nbsp;
+                                            <strong class="product-quantity">&times;&nbsp;{{ $item['quantity'] }}</strong>
+                                        </td>
+                                        <td class="product-total">
+                                            <span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">₱</span>{{ number_format((float) $item['line_total'], 2) }}</bdi></span>
                                         </td>
                                     </tr>
-                                </tfoot>
-                            </table>
+                                @endforeach
+                            </tbody>
+                            <tfoot>
+                                <tr class="cart-subtotal">
+                                    <th>Subtotal</th>
+                                    <td><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">₱</span>{{ number_format((float) $cartTotal, 2) }}</bdi></span></td>
+                                </tr>
+                                <tr class="woocommerce-shipping-totals shipping">
+                                    <th>Shipping</th>
+                                    <td>Free shipping</td>
+                                </tr>
+                                <tr class="order-total">
+                                    <th>Total</th>
+                                    <td><strong><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">₱</span>{{ number_format((float) $cartTotal, 2) }}</bdi></span></strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
 
-                            <div id="payment" class="woocommerce-checkout-payment">
-                                <div class="gw-form-group" style="margin-bottom:18px;">
-                                    <label class="gw-form-label" for="payment_method">Preferred Settlement &amp; Dispatch Mode *</label>
-                                    <select id="payment_method" name="payment_method" required>
-                                        <option value="Cash on Delivery (Dump Truck Yard Dispatch)" @selected($defaultPayment === 'Cash on Delivery (Dump Truck Yard Dispatch)')>
-                                            Cash on Delivery (Dump Truck Yard Dispatch)
-                                        </option>
-                                        <option value="Yard Pickup &amp; Counter Settlement (Dumangas)" @selected($defaultPayment === 'Yard Pickup & Counter Settlement (Dumangas)')>
-                                            Yard Pickup &amp; Counter Settlement (Dumangas)
-                                        </option>
-                                        <option value="Bank Transfer / GCash Corporate Verification" @selected($defaultPayment === 'Bank Transfer / GCash Corporate Verification')>
-                                            Bank Transfer / GCash Corporate Verification
-                                        </option>
-                                    </select>
-                                </div>
+                        <div id="payment" class="woocommerce-checkout-payment">
+                            <ul class="wc_payment_methods payment_methods methods" aria-label="Payment methods" style="list-style:none;padding-left:0;margin-top:0;">
+                                <li class="wc_payment_method payment_method_cod">
+                                    <input id="payment_method_cod" type="radio" class="input-radio" name="payment_method" value="cod" checked="checked" style="width:auto;margin-right:8px;" />
+                                    <label for="payment_method_cod" style="display:inline-block;color:#fff;font-weight:700;">Cash on delivery</label>
+                                    <div class="payment_box payment_method_cod" style="padding:14px 16px;margin-top:10px;">
+                                        <p style="margin:0;">Pay with cash upon delivery.</p>
+                                    </div>
+                                </li>
+                            </ul>
 
-                                <button type="submit" id="place_order" class="button alt">
-                                    Place Material Order &rarr;
+                            <div class="form-row place-order" style="margin-top:20px;">
+                                <button type="submit" class="button alt" name="woocommerce_checkout_place_order" id="place_order" value="Place order">
+                                    Place order
                                 </button>
                             </div>
                         </div>
@@ -226,5 +281,5 @@
             @endif
         </div>
     </div>
-</section>
+</main>
 </x-public-layout>

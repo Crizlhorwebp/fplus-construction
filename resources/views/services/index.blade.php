@@ -11,7 +11,6 @@
     title="Specialized Construction Services — F+ CONSTRUCTION"
     description="Explore F+ Construction 5 core engineering divisions in Dumangas, Iloilo: Residential Construction, Commercial Building, Renovation & Remodeling, Architectural & Civil Works, and Project Management."
     body-class="gw-services-page"
-    :hide-dispatch="true"
 >
 <div class="gw-services-page-wrap">
   <!-- 1. EDITORIAL SUBPAGE HERO -->
