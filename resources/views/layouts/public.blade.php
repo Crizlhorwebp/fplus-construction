@@ -74,6 +74,9 @@
     <link rel="stylesheet" href="{{ asset('gwapo/css/gwapo-custom.css') }}" />
     <link rel="stylesheet" href="{{ asset('gwapo/css/gwapo-portal.css') }}" />
     <link rel="stylesheet" href="{{ asset('gwapo/css/gwapo-tracker.css') }}" />
+    <link rel="stylesheet" href="{{ asset('gwapo/design/studio.css') }}" />
+    <link rel="stylesheet" href="{{ asset('gwapo/design/frontpage.css') }}" />
+    <link rel="stylesheet" href="{{ asset('gwapo/design/final.css') }}" />
 
     <style>
         /* Layout helpers matching WordPress block/WooCommerce structural defaults */
@@ -152,5 +155,6 @@
 <script src="{{ asset('gwapo/js/gwapo-interactions.js') }}" defer></script>
 <script src="{{ asset('gwapo/js/gwapo-tracker.js') }}" defer></script>
 <script src="{{ asset('gwapo/js/gwapo-portal.js') }}" defer></script>
+<script src="{{ asset('gwapo/design/experience-v2.js') }}" defer></script>
 </body>
 </html>

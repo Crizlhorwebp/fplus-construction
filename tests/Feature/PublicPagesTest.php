@@ -24,6 +24,8 @@ class PublicPagesTest extends TestCase
         $response->assertSee('DIRECT ILOILO YARD DISPATCH · WOOCOMMERCE LIVE', false);
         $response->assertSee('gwapo/style.css', false);
         $response->assertSee('gwapo/css/gwapo-custom.css', false);
+        $response->assertSee('gwapo/design/final.css', false);
+        $response->assertSee('gwapo/design/experience-v2.js', false);
         $response->assertSee('Client Portal', false);
     }
 
