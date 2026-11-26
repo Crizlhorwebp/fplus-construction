@@ -96,7 +96,7 @@ class CheckoutController extends Controller
                         ->lockForUpdate()
                         ->first();
 
-                    if (!$product || $product->stock_qty < $item['quantity']) {
+                    if (! $product || $product->stock_qty < $item['quantity']) {
                         $available = $product?->stock_qty ?? 0;
                         throw new RuntimeException("Insufficient stock for {$item['product']->name} (available: {$available}).");
                     }
