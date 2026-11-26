@@ -1,6 +1,11 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Admin\AdminCatalogController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminInquiryController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StorefrontController;
 use App\Models\User;
@@ -8,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/services', [StorefrontController::class, 'services'])->name('services.index');
+Route::get('/inquiry', [InquiryController::class, 'index'])->name('inquiry.index');
+Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop.index');
 Route::get('/product/{slug}', [StorefrontController::class, 'product'])->name('products.show');
 Route::get('/cart', [StorefrontController::class, 'cart'])->name('cart.index');
@@ -29,14 +36,19 @@ Route::middleware(['auth', 'verified', 'isAdmin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', function () {
-            return view('admin.dashboard', [
-                'totalUsers' => User::count(),
-                'adminCount' => User::where('role', UserRole::ADMIN)->count(),
-                'staffCount' => User::where('role', UserRole::STAFF)->count(),
-                'clientCount' => User::where('role', UserRole::CLIENT)->count(),
-            ]);
-        })->name('dashboard');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');
+        Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
+
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+
+        Route::get('/catalog', [AdminCatalogController::class, 'index'])->name('catalog.index');
+        Route::post('/catalog', [AdminCatalogController::class, 'store'])->name('catalog.store');
+        Route::get('/catalog/{product}/edit', [AdminCatalogController::class, 'edit'])->name('catalog.edit');
+        Route::patch('/catalog/{product}', [AdminCatalogController::class, 'update'])->name('catalog.update');
+        Route::delete('/catalog/{product}', [AdminCatalogController::class, 'destroy'])->name('catalog.destroy');
     });
 
 Route::middleware(['auth', 'active'])->group(function () {
