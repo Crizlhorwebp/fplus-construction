@@ -420,3 +420,26 @@ body:has(.gw-quick-checkout-bar.is-active) .gw-toast{bottom:84px!important}
 .gw-portal-toast-undo{margin-left:8px;padding:5px 12px;border-radius:999px;background:#fff;color:#111!important;border:0;font-family:var(--gw-font-mono);font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .gw-portal-toast-undo:hover{background:#e5e7eb}
 @media(max-width:680px){.gw-inquiry-admin-card .gw-inquiry-meta-bar>div:last-child{flex-wrap:wrap!important;width:100%!important}}
+
+/* Client Portal cohesive editorial light palette & contrast fixes. */
+.gw-portal-empty-state{background:#f8f8f6!important;border:1px dashed rgba(17,17,17,.16)!important;border-radius:14px!important;padding:48px 28px!important;text-align:center!important}
+.gw-portal-empty-icon{width:56px;height:56px;margin:0 auto 16px;border-radius:14px;background:#fef2f2;border:1px solid #fecdd3;color:#c81e2b;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.gw-portal-empty-icon i{color:#c81e2b!important}
+.gw-portal-empty-state h4{font-family:var(--gw-font-display);color:#111214!important;font-size:1.3rem!important;font-weight:700!important;margin:0 0 8px!important}
+.gw-portal-empty-state p{color:#52525b!important;font-size:.92rem!important;line-height:1.65!important;max-width:460px!important;margin:0 auto 22px!important}
+.gw-portal-card :is(.gw-btn-amber,.gw-btn-sm-amber),.gw-portal-card :is(.gw-btn-amber,.gw-btn-sm-amber) :is(span,i){color:#fff!important}
+.gw-portal-card :is(.gw-btn-ghost,.gw-btn-sm-ghost):not(:hover) :is(span,i){color:#111214!important}
+.gw-portal-card :is(.gw-btn-ghost,.gw-btn-sm-ghost):hover :is(span,i){color:#fff!important}
+.gw-portal-section .gw-status-badge.is-pending{background:#fef3c7!important;border:1px solid #fcd34d!important;color:#92400e!important}
+.gw-portal-section .gw-status-badge.is-processing{background:#e0f2fe!important;border:1px solid #bae6fd!important;color:#075985!important}
+.gw-portal-section .gw-status-badge.is-delivery{background:#ede9fe!important;border:1px solid #ddd6fe!important;color:#5b21b6!important}
+.gw-portal-section .gw-status-badge.is-completed{background:#d1fae5!important;border:1px solid #a7f3d0!important;color:#065f46!important}
+.gw-portal-section .gw-status-badge.is-cancelled{background:#fee2e2!important;border:1px solid #fecaca!important;color:#991b1b!important}
+.gw-portal-section .gw-status-badge :is(i,span){color:inherit!important}
+.gw-portal-section .gw-inquiry-card{background:#fff!important;border:1px solid rgba(17,17,17,.11)!important}
+.gw-portal-section .gw-inquiry-notes{background:#f8f8f6!important;border:1px solid rgba(17,17,17,.08)!important;color:#27272a!important}
+.gw-portal-section .gw-inquiry-admin-reply{background:#fff5f5!important;border:1px solid #fecdd3!important;border-left:3.5px solid #c81e2b!important;color:#18181b!important}
+.gw-portal-section .gw-inquiry-admin-reply-title,.gw-portal-section .gw-inquiry-admin-reply-title i{color:#991b1b!important}
+#gw-login-error,#gw-register-error{background:#fef2f2!important;border:1px solid #fecaca!important;color:#991b1b!important}
+#gw-reset-info{background:#ecfdf5!important;border:1px solid #a7f3d0!important;color:#065f46!important}
+.gw-modal-dialog .gw-btn-sm.gw-modal-close{position:static!important;width:auto!important;height:auto!important;border-radius:999px!important}

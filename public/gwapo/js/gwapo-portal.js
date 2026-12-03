@@ -328,7 +328,9 @@ document.addEventListener('DOMContentLoaded', function() {
         submitBtn.innerHTML = originalText;
         if (infoBox) {
           infoBox.textContent = data.data.message;
-          infoBox.style.color = data.success ? '#34d399' : '#f87171';
+          infoBox.style.color = data.success ? '#065f46' : '#991b1b';
+          infoBox.style.background = data.success ? '#ecfdf5' : '#fef2f2';
+          infoBox.style.borderColor = data.success ? '#a7f3d0' : '#fecaca';
           infoBox.style.display = 'block';
         }
         showToast(data.data.message, !data.success);
