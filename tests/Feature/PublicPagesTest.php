@@ -307,4 +307,49 @@ class PublicPagesTest extends TestCase
         ]);
         $this->assertSame(0, FplusCatalog::cartCount());
     }
+
+    public function test_portal_admin_delete_actions_require_admin_and_remove_records(): void
+    {
+        $this->seed(GwapoStorefrontSeeder::class);
+
+        $client = User::factory()->client()->create();
+        $this->actingAs($client);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_product',
+            'product_id' => 56,
+        ])->assertStatus(403)->assertJsonPath('success', false);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_order',
+            'order_id' => 79,
+        ])->assertStatus(403)->assertJsonPath('success', false);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_inquiry',
+            'inquiry_id' => 110,
+        ])->assertStatus(403)->assertJsonPath('success', false);
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_product',
+            'product_id' => 112,
+        ])->assertStatus(200)->assertJsonPath('success', true);
+        $this->assertDatabaseMissing('storefront_products', ['id' => 112]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_order',
+            'order_id' => 104,
+        ])->assertStatus(200)->assertJsonPath('success', true);
+        $this->assertDatabaseMissing('storefront_orders', ['id' => 104]);
+        $this->assertDatabaseMissing('storefront_order_items', ['order_id' => 104]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_inquiry',
+            'inquiry_id' => 114,
+        ])->assertStatus(200)->assertJsonPath('success', true);
+        $this->assertDatabaseMissing('service_inquiries', ['id' => 114]);
+    }
 }

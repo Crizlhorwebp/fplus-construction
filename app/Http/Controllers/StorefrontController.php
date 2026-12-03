@@ -234,8 +234,11 @@ class StorefrontController extends Controller
             'gwapo_portal_update_profile' => $this->handlePortalUpdateProfile($request),
             'gwapo_portal_update_product' => $this->handleAdminUpdateProduct($request),
             'gwapo_portal_add_product' => $this->handleAdminAddProduct($request),
+            'gwapo_portal_delete_product' => $this->handleAdminDeleteProduct($request),
             'gwapo_portal_update_order_status' => $this->handleAdminUpdateOrderStatus($request),
+            'gwapo_portal_delete_order' => $this->handleAdminDeleteOrder($request),
             'gwapo_portal_update_inquiry' => $this->handleAdminUpdateInquiry($request),
+            'gwapo_portal_delete_inquiry' => $this->handleAdminDeleteInquiry($request),
             default => response()->json(['success' => false, 'data' => ['message' => 'Unknown action.']], 400),
         };
     }
@@ -646,6 +649,84 @@ class StorefrontController extends Controller
             'success' => true,
             'data' => [
                 'message' => sprintf('Inquiry #%d status updated to "%s" and response recorded.', $inquiryId, $status),
+            ],
+        ]);
+    }
+
+    private function handleAdminDeleteProduct(Request $request): JsonResponse
+    {
+        if (! $request->user() || ! $request->user()->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Administrator credentials required.'],
+            ], 403);
+        }
+
+        $productId = (int) $request->input('product_id', 0);
+        if (! FplusCatalog::deleteProduct($productId)) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Product not found.'],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'message' => sprintf('Material #%d removed from catalog.', $productId),
+                'product_id' => $productId,
+            ],
+        ]);
+    }
+
+    private function handleAdminDeleteOrder(Request $request): JsonResponse
+    {
+        if (! $request->user() || ! $request->user()->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Administrator credentials required.'],
+            ], 403);
+        }
+
+        $orderId = (int) $request->input('order_id', 0);
+        if (! FplusCatalog::deleteOrder($orderId)) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Order not found.'],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'message' => sprintf('Order #%d removed from records.', $orderId),
+                'order_id' => $orderId,
+            ],
+        ]);
+    }
+
+    private function handleAdminDeleteInquiry(Request $request): JsonResponse
+    {
+        if (! $request->user() || ! $request->user()->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Administrator credentials required.'],
+            ], 403);
+        }
+
+        $inquiryId = (int) $request->input('inquiry_id', 0);
+        if (! FplusCatalog::deleteInquiry($inquiryId)) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Inquiry not found.'],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'message' => sprintf('Inquiry #INQ-%d removed from records.', $inquiryId),
+                'inquiry_id' => $inquiryId,
             ],
         ]);
     }

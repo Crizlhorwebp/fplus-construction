@@ -409,3 +409,7 @@ main .gw-container,.gw-portal-section>.gw-container,.gw-shop-archive-section>.gw
 .gw-toast,.gw-toast #gw-toast-msg,.gw-toast #gw-toast-msg span,.gw-toast #gw-toast-msg strong{color:#f7f7f5!important}
 .gw-toast .gw-toast-action{color:#fff!important}
 body:has(.gw-quick-checkout-bar.is-active) .gw-toast{bottom:84px!important}
+.gw-portal-toast,.gw-portal-toast span,.gw-portal-toast strong{color:#f7f7f5!important}
+.gw-btn-sm-danger{background:#fee2e2!important;border-color:#fca5a5!important;color:#b91c1c!important}
+.gw-btn-sm-danger :is(i,span){color:inherit!important}
+.gw-btn-sm-danger:hover{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
