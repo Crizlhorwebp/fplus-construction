@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\ServiceInquiry;
 use App\Models\StorefrontOrder;
+use App\Models\StorefrontOrderItem;
 use App\Models\StorefrontProduct;
 use App\Models\StorefrontProductVariation;
 use App\Models\User;
@@ -146,6 +147,17 @@ class FplusCatalog
         $reg = is_numeric($regularPrice) ? (float) $regularPrice : (float) $product->regular_price;
         $sale = ($salePrice !== '' && is_numeric($salePrice)) ? (float) $salePrice : null;
 
+        self::pushUndoEntry('product', [
+            'op' => 'update_product',
+            'id' => $id,
+            'before' => [
+                'regular_price' => $product->regular_price,
+                'sale_price' => $product->sale_price,
+                'price' => $product->price,
+                'in_stock' => $product->in_stock,
+            ],
+        ]);
+
         $product->update([
             'regular_price' => $reg,
             'sale_price' => $sale,
@@ -163,10 +175,16 @@ class FplusCatalog
     {
         self::ensureSeeded();
 
-        $product = StorefrontProduct::find($id);
+        $product = StorefrontProduct::with('variations')->find($id);
         if (! $product) {
             return false;
         }
+
+        self::pushUndoEntry('product', [
+            'op' => 'delete_product',
+            'product' => $product->getAttributes(),
+            'variations' => $product->variations->map(fn (StorefrontProductVariation $v): array => $v->getAttributes())->all(),
+        ]);
 
         $product->delete();
         self::removeFromCart(null, $id);
@@ -544,6 +562,15 @@ class FplusCatalog
             return false;
         }
 
+        self::pushUndoEntry('inquiry', [
+            'op' => 'update_inquiry',
+            'id' => $inquiryId,
+            'before' => [
+                'status' => $inquiry->status,
+                'admin_notes' => $inquiry->admin_notes,
+            ],
+        ]);
+
         $inquiry->update([
             'status' => $status,
             'admin_notes' => $adminNotes,
@@ -563,6 +590,11 @@ class FplusCatalog
         if (! $inquiry) {
             return false;
         }
+
+        self::pushUndoEntry('inquiry', [
+            'op' => 'delete_inquiry',
+            'inquiry' => $inquiry->getAttributes(),
+        ]);
 
         $inquiry->delete();
 
@@ -764,6 +796,14 @@ class FplusCatalog
             default => 'pending',
         };
 
+        self::pushUndoEntry('order', [
+            'op' => 'update_order',
+            'id' => $orderId,
+            'before' => [
+                'status' => $order->status,
+            ],
+        ]);
+
         $order->update(['status' => $normalized]);
 
         return self::formatOrder($order->fresh('items'));
@@ -776,13 +816,174 @@ class FplusCatalog
     {
         self::ensureSeeded();
 
-        $order = StorefrontOrder::find($orderId);
+        $order = StorefrontOrder::with('items')->find($orderId);
         if (! $order) {
             return false;
         }
 
+        self::pushUndoEntry('order', [
+            'op' => 'delete_order',
+            'order' => $order->getAttributes(),
+            'items' => $order->items->map(fn (StorefrontOrderItem $it): array => $it->getAttributes())->all(),
+        ]);
+
         $order->delete();
 
         return true;
+    }
+
+    /**
+     * Push an admin action snapshot onto the session undo stack (max 20 per type).
+     *
+     * @param  array<string, mixed>  $entry
+     */
+    private static function pushUndoEntry(string $type, array $entry): int
+    {
+        $stack = session("gwapo_admin_undo.{$type}", []);
+        if (! is_array($stack)) {
+            $stack = [];
+        }
+
+        $stack[] = $entry;
+        if (count($stack) > 20) {
+            $stack = array_slice($stack, -20);
+        }
+
+        session(["gwapo_admin_undo.{$type}" => $stack]);
+
+        return count($stack);
+    }
+
+    /**
+     * Return available undo stack counts for each admin tab.
+     *
+     * @return array{product: int, order: int, inquiry: int}
+     */
+    public static function undoCounts(): array
+    {
+        return [
+            'product' => count((array) session('gwapo_admin_undo.product', [])),
+            'order' => count((array) session('gwapo_admin_undo.order', [])),
+            'inquiry' => count((array) session('gwapo_admin_undo.inquiry', [])),
+        ];
+    }
+
+    /**
+     * Pop and revert the most recent admin action for the given section.
+     *
+     * @return array{message: string, undo_count: int, tab: string}|null
+     */
+    public static function undoLastAdminAction(string $type): ?array
+    {
+        $stack = session("gwapo_admin_undo.{$type}", []);
+        if (! is_array($stack) || $stack === []) {
+            return null;
+        }
+
+        $entry = array_pop($stack);
+        session(["gwapo_admin_undo.{$type}" => $stack]);
+        $remaining = count($stack);
+
+        if ($type === 'product') {
+            if (($entry['op'] ?? '') === 'update_product') {
+                $product = StorefrontProduct::find((int) ($entry['id'] ?? 0));
+                if ($product && is_array($entry['before'] ?? null)) {
+                    $product->update($entry['before']);
+                }
+
+                return [
+                    'message' => sprintf('Reverted last pricing/inventory edit for Material #%d.', (int) ($entry['id'] ?? 0)),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-inventory',
+                ];
+            }
+
+            if (($entry['op'] ?? '') === 'delete_product' && is_array($entry['product'] ?? null)) {
+                $attrs = $entry['product'];
+                $baseSlug = (string) ($attrs['slug'] ?? 'construction-material');
+                $slug = $baseSlug;
+                $suffix = 2;
+                while (StorefrontProduct::where('slug', $slug)->exists()) {
+                    $slug = $baseSlug.'-'.$suffix;
+                    $suffix++;
+                }
+                $attrs['slug'] = $slug;
+
+                $product = new StorefrontProduct;
+                $product->forceFill($attrs)->save();
+
+                foreach ((array) ($entry['variations'] ?? []) as $varAttrs) {
+                    if (is_array($varAttrs)) {
+                        (new StorefrontProductVariation)->forceFill($varAttrs)->save();
+                    }
+                }
+
+                return [
+                    'message' => sprintf('Restored "%s" (#%d) to catalog.', (string) ($attrs['name'] ?? 'Material'), (int) $product->id),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-inventory',
+                ];
+            }
+        }
+
+        if ($type === 'order') {
+            if (($entry['op'] ?? '') === 'update_order') {
+                $order = StorefrontOrder::find((int) ($entry['id'] ?? 0));
+                if ($order && is_array($entry['before'] ?? null)) {
+                    $order->update($entry['before']);
+                }
+
+                return [
+                    'message' => sprintf('Reverted fulfillment status for Order #%d.', (int) ($entry['id'] ?? 0)),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-orders',
+                ];
+            }
+
+            if (($entry['op'] ?? '') === 'delete_order' && is_array($entry['order'] ?? null)) {
+                $order = new StorefrontOrder;
+                $order->forceFill($entry['order'])->save();
+
+                foreach ((array) ($entry['items'] ?? []) as $itemAttrs) {
+                    if (is_array($itemAttrs)) {
+                        (new StorefrontOrderItem)->forceFill($itemAttrs)->save();
+                    }
+                }
+
+                return [
+                    'message' => sprintf('Restored Order #%d to dispatch records.', (int) $order->id),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-orders',
+                ];
+            }
+        }
+
+        if ($type === 'inquiry') {
+            if (($entry['op'] ?? '') === 'update_inquiry') {
+                $inquiry = ServiceInquiry::find((int) ($entry['id'] ?? 0));
+                if ($inquiry && is_array($entry['before'] ?? null)) {
+                    $inquiry->update($entry['before']);
+                }
+
+                return [
+                    'message' => sprintf('Reverted status & feedback for Inquiry #INQ-%d.', (int) ($entry['id'] ?? 0)),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-quotes',
+                ];
+            }
+
+            if (($entry['op'] ?? '') === 'delete_inquiry' && is_array($entry['inquiry'] ?? null)) {
+                $inquiry = new ServiceInquiry;
+                $inquiry->forceFill($entry['inquiry'])->save();
+
+                return [
+                    'message' => sprintf('Restored Inquiry #INQ-%d to quote records.', (int) $inquiry->id),
+                    'undo_count' => $remaining,
+                    'tab' => 'admin-quotes',
+                ];
+            }
+        }
+
+        return null;
     }
 }

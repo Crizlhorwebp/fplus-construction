@@ -202,6 +202,7 @@ class StorefrontController extends Controller
             'adminProducts' => array_values(FplusCatalog::allProducts('title')),
             'adminOrders' => FplusCatalog::orders(),
             'adminInquiries' => FplusCatalog::inquiries(),
+            'undoCounts' => FplusCatalog::undoCounts(),
             'userOrders' => $userOrders,
             'userInquiries' => $userInquiries,
             'billingPhone' => $user?->phone ?? '',
@@ -239,6 +240,7 @@ class StorefrontController extends Controller
             'gwapo_portal_delete_order' => $this->handleAdminDeleteOrder($request),
             'gwapo_portal_update_inquiry' => $this->handleAdminUpdateInquiry($request),
             'gwapo_portal_delete_inquiry' => $this->handleAdminDeleteInquiry($request),
+            'gwapo_portal_undo_action' => $this->handleAdminUndoAction($request),
             default => response()->json(['success' => false, 'data' => ['message' => 'Unknown action.']], 400),
         };
     }
@@ -557,6 +559,7 @@ class StorefrontController extends Controller
             'data' => [
                 'message' => sprintf('Material #%d pricing & inventory updated.', $productId),
                 'stock_status' => $updated['in_stock'] ? 'instock' : 'outofstock',
+                'undo_count' => FplusCatalog::undoCounts()['product'],
             ],
         ]);
     }
@@ -621,6 +624,7 @@ class StorefrontController extends Controller
             'data' => [
                 'message' => sprintf('Order #%d status updated to %s.', $orderId, strtoupper($status)),
                 'status' => $updated['status'],
+                'undo_count' => FplusCatalog::undoCounts()['order'],
             ],
         ]);
     }
@@ -649,6 +653,7 @@ class StorefrontController extends Controller
             'success' => true,
             'data' => [
                 'message' => sprintf('Inquiry #%d status updated to "%s" and response recorded.', $inquiryId, $status),
+                'undo_count' => FplusCatalog::undoCounts()['inquiry'],
             ],
         ]);
     }
@@ -675,6 +680,7 @@ class StorefrontController extends Controller
             'data' => [
                 'message' => sprintf('Material #%d removed from catalog.', $productId),
                 'product_id' => $productId,
+                'undo_count' => FplusCatalog::undoCounts()['product'],
             ],
         ]);
     }
@@ -701,6 +707,7 @@ class StorefrontController extends Controller
             'data' => [
                 'message' => sprintf('Order #%d removed from records.', $orderId),
                 'order_id' => $orderId,
+                'undo_count' => FplusCatalog::undoCounts()['order'],
             ],
         ]);
     }
@@ -727,7 +734,39 @@ class StorefrontController extends Controller
             'data' => [
                 'message' => sprintf('Inquiry #INQ-%d removed from records.', $inquiryId),
                 'inquiry_id' => $inquiryId,
+                'undo_count' => FplusCatalog::undoCounts()['inquiry'],
             ],
+        ]);
+    }
+
+    private function handleAdminUndoAction(Request $request): JsonResponse
+    {
+        if (! $request->user() || ! $request->user()->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Administrator credentials required.'],
+            ], 403);
+        }
+
+        $type = (string) $request->input('undo_type', '');
+        if (! in_array($type, ['product', 'order', 'inquiry'], true)) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Invalid undo category specified.'],
+            ], 422);
+        }
+
+        $result = FplusCatalog::undoLastAdminAction($type);
+        if ($result === null) {
+            return response()->json([
+                'success' => false,
+                'data' => ['message' => 'Nothing to undo in this section.'],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $result,
         ]);
     }
 }
