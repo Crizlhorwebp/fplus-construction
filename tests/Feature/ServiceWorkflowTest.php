@@ -29,7 +29,7 @@ class ServiceWorkflowTest extends TestCase
             'project_notes' => '2-storey commercial building with parking.',
         ])->assertStatus(200)->assertJsonPath('success', true);
 
-        $inquiry = ServiceInquiry::firstOrFail();
+        $inquiry = ServiceInquiry::where('client_email', $client->email)->latest('id')->firstOrFail();
         $this->assertSame('Brgy. Ermita, Dumangas, Iloilo', $inquiry->site_location);
         $this->assertSame(200, $inquiry->floor_area_sqm);
         $this->assertSame(4, $inquiry->milestones()->count());
