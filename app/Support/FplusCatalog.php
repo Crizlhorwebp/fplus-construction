@@ -157,6 +157,24 @@ class FplusCatalog
     }
 
     /**
+     * Delete a product and its variations from the MySQL catalog.
+     */
+    public static function deleteProduct(int $id): bool
+    {
+        self::ensureSeeded();
+
+        $product = StorefrontProduct::find($id);
+        if (! $product) {
+            return false;
+        }
+
+        $product->delete();
+        self::removeFromCart(null, $id);
+
+        return true;
+    }
+
+    /**
      * Add a new material product to the MySQL catalog.
      *
      * @return array<string, mixed>
@@ -534,6 +552,23 @@ class FplusCatalog
         return true;
     }
 
+    /**
+     * Delete a service inquiry record from MySQL.
+     */
+    public static function deleteInquiry(int $inquiryId): bool
+    {
+        self::ensureSeeded();
+
+        $inquiry = ServiceInquiry::find($inquiryId);
+        if (! $inquiry) {
+            return false;
+        }
+
+        $inquiry->delete();
+
+        return true;
+    }
+
     public static function statusMeta(string $status): array
     {
         $clean = str_replace('wc-', '', strtolower($status));
@@ -732,5 +767,22 @@ class FplusCatalog
         $order->update(['status' => $normalized]);
 
         return self::formatOrder($order->fresh('items'));
+    }
+
+    /**
+     * Delete an order and its line items from MySQL.
+     */
+    public static function deleteOrder(int $orderId): bool
+    {
+        self::ensureSeeded();
+
+        $order = StorefrontOrder::find($orderId);
+        if (! $order) {
+            return false;
+        }
+
+        $order->delete();
+
+        return true;
     }
 }

@@ -258,17 +258,17 @@
       <div class="gw-portal-bento">
         <div class="gw-portal-metric">
           <span class="gw-portal-metric-label">[ 01 / CATALOG INVENTORY ]</span>
-          <span class="gw-portal-metric-val">{{ count($adminProducts) }}</span>
+          <span class="gw-portal-metric-val" id="gw-metric-products">{{ count($adminProducts) }}</span>
           <span class="gw-portal-metric-sub">Aggregates &amp; Materials Active</span>
         </div>
         <div class="gw-portal-metric">
           <span class="gw-portal-metric-label">[ 02 / REQUISITION ORDERS ]</span>
-          <span class="gw-portal-metric-val">{{ count($adminOrders) }}</span>
+          <span class="gw-portal-metric-val" id="gw-metric-orders">{{ count($adminOrders) }}</span>
           <span class="gw-portal-metric-sub">Haul Dispatches on Record</span>
         </div>
         <div class="gw-portal-metric">
           <span class="gw-portal-metric-label">[ 03 / SERVICE INQUIRIES ]</span>
-          <span class="gw-portal-metric-val">{{ count($adminInquiries) }}</span>
+          <span class="gw-portal-metric-val" id="gw-metric-inquiries">{{ count($adminInquiries) }}</span>
           <span class="gw-portal-metric-sub">Engineering Bids &amp; Scopes</span>
         </div>
       </div>
@@ -338,10 +338,15 @@
                         </span>
                       </div>
                     </td>
-                    <td style="text-align:right;">
-                      <button type="button" class="gw-btn-sm gw-btn-sm-amber gw-admin-save-product-btn" data-product-id="{{ $pId }}" title="Save changes">
-                        <i class="fas fa-save"></i> Save
-                      </button>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <div style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;">
+                        <button type="button" class="gw-btn-sm gw-btn-sm-amber gw-admin-save-product-btn" data-product-id="{{ $pId }}" title="Save changes">
+                          <i class="fas fa-save"></i> Save
+                        </button>
+                        <button type="button" class="gw-btn-sm gw-btn-sm-danger gw-admin-delete-product-btn" data-product-id="{{ $pId }}" data-product-name="{{ $prod['name'] }}" title="Delete material">
+                          <i class="fas fa-trash"></i> Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 @empty
@@ -408,10 +413,15 @@
                         <option value="cancelled" @selected($oStatus === 'cancelled')>Cancelled</option>
                       </select>
                     </td>
-                    <td style="text-align:right;">
-                      <button type="button" class="gw-btn-sm gw-btn-sm-amber gw-admin-save-order-btn" data-order-id="{{ $ord['id'] }}" title="Save Status">
-                        <i class="fas fa-check"></i> Save
-                      </button>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <div style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;">
+                        <button type="button" class="gw-btn-sm gw-btn-sm-amber gw-admin-save-order-btn" data-order-id="{{ $ord['id'] }}" title="Save Status">
+                          <i class="fas fa-check"></i> Save
+                        </button>
+                        <button type="button" class="gw-btn-sm gw-btn-sm-danger gw-admin-delete-order-btn" data-order-id="{{ $ord['id'] }}" title="Delete order">
+                          <i class="fas fa-trash"></i> Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 @empty
@@ -456,6 +466,9 @@
                       </select>
                       <button type="button" class="gw-btn-sm gw-btn-sm-amber gw-admin-save-inquiry-btn" data-inquiry-id="{{ $inq['id'] }}">
                         <i class="fas fa-save"></i> Save Feedback
+                      </button>
+                      <button type="button" class="gw-btn-sm gw-btn-sm-danger gw-admin-delete-inquiry-btn" data-inquiry-id="{{ $inq['id'] }}" title="Delete inquiry">
+                        <i class="fas fa-trash"></i> Delete
                       </button>
                     </div>
                   </div>

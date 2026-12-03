@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const nonce   = (typeof gwapoPortalData !== 'undefined' && gwapoPortalData.nonce) ? gwapoPortalData.nonce : '';
 
   // 1. Toast Notification Utility
+  let portalToastTimer = null;
   function showToast(message, isError = false) {
     let toast = document.getElementById('gw-portal-toast');
     if (!toast) {
@@ -29,9 +30,19 @@ document.addEventListener('DOMContentLoaded', function() {
     toast.innerHTML = `<i class="${isError ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'}" style="color:${isError ? '#ef4444' : 'var(--gw-amber, #f59e0b)'}"></i> <span>${message}</span>`;
     toast.classList.add('is-show');
 
-    setTimeout(() => {
+    if (portalToastTimer) clearTimeout(portalToastTimer);
+    portalToastTimer = setTimeout(() => {
       toast.classList.remove('is-show');
     }, 4500);
+  }
+
+  function decrementMetric(metricId) {
+    const el = document.getElementById(metricId);
+    if (!el) return;
+    const current = parseInt(el.textContent || '0', 10);
+    if (!Number.isNaN(current) && current > 0) {
+      el.textContent = String(current - 1);
+    }
   }
 
   // 2. Tab Navigation
@@ -596,6 +607,81 @@ document.addEventListener('DOMContentLoaded', function() {
         showToast('Quote server error.', true);
       });
     });
+  });
+
+  // 14. Administrator: Delete Material, Order, or Service Inquiry
+  function bindAdminDelete(selector, config) {
+    document.querySelectorAll(selector).forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const container = this.closest(config.containerSelector);
+        const recordId  = this.getAttribute(config.idAttr);
+        if (!recordId || !window.confirm(config.confirmText(this, recordId))) {
+          return;
+        }
+
+        const originalText = this.innerHTML;
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        const formData = new FormData();
+        formData.append('action', config.action);
+        formData.append('nonce', nonce);
+        formData.append(config.paramName, recordId);
+
+        fetch(ajaxUrl, {
+          method: 'POST',
+          body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            if (container) container.remove();
+            decrementMetric(config.metricId);
+            showToast((data.data && data.data.message) || config.fallbackSuccess(recordId));
+          } else {
+            this.disabled = false;
+            this.innerHTML = originalText;
+            showToast((data.data && data.data.message) || 'Delete failed.', true);
+          }
+        })
+        .catch(() => {
+          this.disabled = false;
+          this.innerHTML = originalText;
+          showToast('Server error while deleting record.', true);
+        });
+      });
+    });
+  }
+
+  bindAdminDelete('.gw-admin-delete-product-btn', {
+    containerSelector: 'tr',
+    idAttr: 'data-product-id',
+    paramName: 'product_id',
+    action: 'gwapo_portal_delete_product',
+    metricId: 'gw-metric-products',
+    confirmText: (btn, id) => `Remove "${btn.getAttribute('data-product-name') || 'Material #' + id}" from catalog?`,
+    fallbackSuccess: (id) => `Material #${id} removed from catalog.`,
+  });
+
+  bindAdminDelete('.gw-admin-delete-order-btn', {
+    containerSelector: 'tr',
+    idAttr: 'data-order-id',
+    paramName: 'order_id',
+    action: 'gwapo_portal_delete_order',
+    metricId: 'gw-metric-orders',
+    confirmText: (_btn, id) => `Remove Order #${id} permanently from records?`,
+    fallbackSuccess: (id) => `Order #${id} removed from records.`,
+  });
+
+  bindAdminDelete('.gw-admin-delete-inquiry-btn', {
+    containerSelector: '.gw-inquiry-admin-card',
+    idAttr: 'data-inquiry-id',
+    paramName: 'inquiry_id',
+    action: 'gwapo_portal_delete_inquiry',
+    metricId: 'gw-metric-inquiries',
+    confirmText: (_btn, id) => `Remove Inquiry #INQ-${id} permanently from records?`,
+    fallbackSuccess: (id) => `Inquiry #INQ-${id} removed from records.`,
   });
 
 });
