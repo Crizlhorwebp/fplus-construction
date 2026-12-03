@@ -8,7 +8,7 @@
     $checkoutUrl = route('checkout.index');
     $accountUrl = route('portal');
     $privacyUrl = route('privacy');
-    $serviceUrl = route('products.show', 'construction-development-services');
+    $serviceUrl = route('services.index');
     $cementUrl = route('products.show', 'portland-cement-type-1-40kg-bag');
     $sandUrl = route('products.show', 'washed-river-sand-per-ton-yard');
     $gravelUrl = route('products.show', 'crushed-gravel-3-4-per-ton-yard');

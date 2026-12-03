@@ -833,7 +833,12 @@
         formData.append('client_name', nameVal);
         formData.append('client_phone', phoneVal);
         formData.append('client_email', emailVal);
+        var siteEl = form.querySelector('input[name="site_location"]');
+        var areaEl = form.querySelector('input[name="floor_area_sqm"]');
+
         formData.append('project_scope', scopeVal);
+        if (siteEl && siteEl.value.trim()) formData.append('site_location', siteEl.value.trim());
+        if (areaEl && areaEl.value.trim()) formData.append('floor_area_sqm', areaEl.value.trim());
         formData.append('project_notes', notesVal);
 
         var ajaxEndpoint = (window.gwapoData && window.gwapoData.ajaxUrl) ? window.gwapoData.ajaxUrl : '/wordpress/wp-admin/admin-ajax.php';
@@ -857,6 +862,17 @@
                 var successSpan = formSuccess.querySelector('span:last-child');
                 if (successSpan && data.data && data.data.message) {
                   successSpan.textContent = data.data.message;
+                }
+                var existingProposalLink = formSuccess.querySelector('.gw-proposal-link');
+                if (existingProposalLink) existingProposalLink.remove();
+                if (data.data && data.data.proposal_url) {
+                  var link = document.createElement('a');
+                  link.href = data.data.proposal_url;
+                  link.target = '_blank';
+                  link.className = 'gw-btn-amber gw-proposal-link';
+                  link.style.cssText = 'margin-top:10px;display:inline-flex;padding:8px 16px;font-size:12.5px;';
+                  link.innerHTML = '<i class="fas fa-file-pdf" aria-hidden="true"></i> <span>Open Printable Proposal &amp; BOQ &rarr;</span>';
+                  formSuccess.appendChild(link);
                 }
                 formSuccess.classList.add('is-success');
               }

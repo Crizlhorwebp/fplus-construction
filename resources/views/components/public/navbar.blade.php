@@ -39,11 +39,9 @@
 
     <nav class="gw-nav-dock" aria-label="Primary Navigation">
       <a href="{{ $homeUrl }}" class="gw-nav-link gf-nav-secondary">Home</a>
-      <a href="{{ $homeUrl }}#construction-services" class="gw-nav-link gf-nav-secondary">Construction Services</a>
-      <a href="{{ $homeUrl }}#supply-catalog" class="gw-nav-link gf-nav-secondary">Material Shop</a>
       <a href="{{ $homeUrl }}#estimator" class="gw-nav-link gf-nav-estimator">Estimator</a>
       <a href="{{ $homeUrl }}#portfolio" class="gw-nav-link gf-nav-projects">Projects</a>
-      <a href="{{ $shopUrl }}" class="gw-nav-link gf-nav-materials">Materials</a>
+      <a href="{{ $shopUrl }}" class="gw-nav-link gf-nav-materials">Material Shop</a>
       <a href="{{ $servicesUrl }}" class="gw-nav-link">Services</a>
     </nav>
 
@@ -73,12 +71,10 @@
   <div class="gw-mobile-drawer" id="gw-mobile-drawer" aria-label="Mobile Navigation">
     <div class="gw-mobile-nav-list">
       <a href="{{ $homeUrl }}"><span>Home</span><i class="fas fa-chevron-right"></i></a>
-      <a href="{{ $homeUrl }}#construction-services"><span>Construction Services</span><i class="fas fa-chevron-right"></i></a>
-      <a href="{{ $homeUrl }}#supply-catalog"><span>Materials &amp; Supply</span><i class="fas fa-chevron-right"></i></a>
       <a href="{{ $homeUrl }}#estimator"><span>Project Estimator</span><i class="fas fa-chevron-right"></i></a>
       <a href="{{ $homeUrl }}#portfolio"><span>Project Tracker</span><i class="fas fa-chevron-right"></i></a>
-      <a href="{{ $shopUrl }}"><span>Material Store</span><i class="fas fa-store"></i></a>
-      <a href="{{ $servicesUrl }}"><span>All Services</span><i class="fas fa-chevron-right"></i></a>
+      <a href="{{ $shopUrl }}"><span>Material Shop</span><i class="fas fa-store"></i></a>
+      <a href="{{ $servicesUrl }}"><span>Services</span><i class="fas fa-chevron-right"></i></a>
       <a href="{{ $cartUrl }}"><span>Cart ({{ $cartCount }})</span><i class="fas fa-shopping-bag"></i></a>
       <a href="{{ $accountUrl }}" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
         <span>{{ $isLoggedIn ? ($isAdmin ? 'Admin Console' : 'My Account') : 'Client Portal' }}</span>

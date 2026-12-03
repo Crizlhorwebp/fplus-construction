@@ -16,6 +16,7 @@ class ProductSeeder extends Seeder
         $bindersId = Category::where('slug', 'hydraulic-binders')->value('id');
         $fineId = Category::where('slug', 'fine-aggregates')->value('id');
         $coarseId = Category::where('slug', 'coarse-aggregates')->value('id');
+        $steelId = Category::where('slug', 'masonry-and-steel')->value('id');
 
         $products = [
             [
@@ -52,6 +53,18 @@ class ProductSeeder extends Seeder
                 'stock_qty' => 185,
                 'description' => 'High-density quarry-crushed coarse aggregate graded for footings, structural slabs, columns, and roadworks.',
                 'image_path' => 'assets/materials/crushed-gravel.jpg',
+                'is_active' => true,
+            ],
+            [
+                'category_id' => $steelId,
+                'sku' => 'ASTM-A615-16MM',
+                'name' => 'Deformed Steel Bar 16mm x 6m Grade 40',
+                'slug' => 'deformed-steel-bar-16mm-x-6m-grade-40',
+                'unit' => 'Per 6m Length',
+                'price' => 365.00,
+                'stock_qty' => 420,
+                'description' => 'PNS 49 / ASTM A615 Grade 40 deformed reinforcing steel bar for columns, beams, footings, and structural slabs.',
+                'image_path' => 'uploads/2026/08/deformed-steelbar-16mm-x-6m-grade-40.png',
                 'is_active' => true,
             ],
         ];

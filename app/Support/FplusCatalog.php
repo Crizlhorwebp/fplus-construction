@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\ServiceInquiry;
 use App\Models\StorefrontOrder;
 use App\Models\StorefrontOrderItem;
@@ -9,6 +12,8 @@ use App\Models\StorefrontProduct;
 use App\Models\StorefrontProductVariation;
 use App\Models\User;
 use Database\Seeders\GwapoStorefrontSeeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class FplusCatalog
@@ -468,6 +473,13 @@ class FplusCatalog
     private static function formatInquiry(ServiceInquiry $inquiry): array
     {
         $dt = $inquiry->submitted_at ?? $inquiry->created_at ?? now();
+        $hasWorkflow = Schema::hasTable('project_documents')
+            && Schema::hasTable('project_milestones')
+            && Schema::hasTable('project_permits');
+
+        if ($hasWorkflow) {
+            $inquiry->loadMissing(['documents', 'milestones', 'permits']);
+        }
 
         return [
             'id' => (int) $inquiry->id,
@@ -476,9 +488,18 @@ class FplusCatalog
             'client_phone' => $inquiry->client_phone,
             'client_email' => $inquiry->client_email,
             'project_scope' => $inquiry->project_scope,
+            'site_location' => $inquiry->site_location,
+            'floor_area_sqm' => $inquiry->floor_area_sqm,
             'project_notes' => $inquiry->project_notes,
             'status' => $inquiry->status,
             'admin_notes' => $inquiry->admin_notes ?? '',
+            'quoted_amount' => $inquiry->quoted_amount !== null ? (float) $inquiry->quoted_amount : null,
+            'inspection_date' => $inquiry->inspection_date?->format('Y-m-d'),
+            'client_approved_at' => $inquiry->client_approved_at?->toIso8601String(),
+            'progress_percentage' => $hasWorkflow ? $inquiry->progressPercentage() : 0,
+            'documents' => $hasWorkflow ? $inquiry->documents->toArray() : [],
+            'milestones' => $hasWorkflow ? $inquiry->milestones->toArray() : [],
+            'permits' => $hasWorkflow ? $inquiry->permits->toArray() : [],
             'date' => $dt->format('M j, Y · g:i A'),
         ];
     }
@@ -544,11 +565,17 @@ class FplusCatalog
             'client_phone' => $data['client_phone'],
             'client_email' => $data['client_email'],
             'project_scope' => $data['project_scope'],
+            'site_location' => $data['site_location'] ?? null,
+            'floor_area_sqm' => isset($data['floor_area_sqm']) && $data['floor_area_sqm'] !== '' ? (int) $data['floor_area_sqm'] : null,
             'project_notes' => $data['project_notes'],
             'status' => 'Pending Review',
             'admin_notes' => '',
             'submitted_at' => now(),
         ]);
+
+        if (Schema::hasTable('project_permits') && Schema::hasTable('project_milestones')) {
+            $record->ensureWorkflowInitialized();
+        }
 
         return self::formatInquiry($record);
     }
@@ -733,6 +760,8 @@ class FplusCatalog
         }
 
         $paymentTitle = match ($customerData['payment_method'] ?? 'cod') {
+            'gcash' => 'GCash QR Payment',
+            'bank_transfer' => 'Bank Transfer (BDO Unibank)',
             'cod' => 'Cash on delivery',
             default => (string) ($customerData['payment_method'] ?? 'Cash on delivery'),
         };
@@ -770,7 +799,86 @@ class FplusCatalog
             ]);
         }
 
+        self::syncDispatchOrder($customerData, $cartItems, $total, $userId);
+
         return self::formatOrder($order->fresh('items'));
+    }
+
+    /**
+     * Persist an aligned Member 3 Order & OrderItems record and decrement yard stock.
+     *
+     * @param  array<string, mixed>  $customerData
+     * @param  array<int, array<string, mixed>>  $cartItems
+     */
+    private static function syncDispatchOrder(array $customerData, array $cartItems, float $total, ?int $userId): void
+    {
+        if (! Schema::hasTable('orders') || ! Schema::hasTable('order_items') || ! Schema::hasTable('products')) {
+            return;
+        }
+
+        DB::transaction(function () use ($customerData, $cartItems, $total, $userId): void {
+            $customerName = trim(($customerData['billing_first_name'] ?? '').' '.($customerData['billing_last_name'] ?? ''));
+            $addressParts = array_filter([
+                $customerData['billing_address_1'] ?? null,
+                $customerData['billing_address_2'] ?? null,
+                $customerData['billing_city'] ?? null,
+                $customerData['billing_state'] ?? null,
+                $customerData['billing_postcode'] ?? null,
+            ]);
+
+            $year = now()->format('Y');
+            $prefix = "FPC-{$year}-";
+            $nextSeq = ((int) Order::max('id')) + 1;
+            $orderNumber = $prefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+            while (Order::where('order_number', $orderNumber)->exists()) {
+                $orderNumber = $prefix.Str::upper(Str::random(5));
+            }
+
+            $dispatchOrder = Order::create([
+                'order_number' => $orderNumber,
+                'user_id' => $userId,
+                'customer_name' => $customerName !== '' ? $customerName : 'Client',
+                'customer_phone' => (string) ($customerData['billing_phone'] ?? ''),
+                'delivery_address' => implode(', ', $addressParts),
+                'payment_method' => (string) ($customerData['payment_method'] ?? 'cod'),
+                'payment_proof_path' => $customerData['payment_proof_path'] ?? null,
+                'subtotal' => $total,
+                'delivery_fee' => 0.00,
+                'total_amount' => $total,
+                'status' => 'pending',
+                'notes' => $customerData['order_comments'] ?? null,
+            ]);
+
+            foreach ($cartItems as $entry) {
+                $slug = $entry['product']['slug'] ?? null;
+                $sku = $entry['product']['sku'] ?? null;
+                $product = Product::query()
+                    ->when($slug, fn ($q) => $q->where('slug', $slug))
+                    ->when($sku, fn ($q) => $q->orWhere('sku', $sku))
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $product) {
+                    continue;
+                }
+
+                $qty = max(1, (int) ($entry['quantity'] ?? 1));
+
+                OrderItem::create([
+                    'order_id' => $dispatchOrder->id,
+                    'product_id' => $product->id,
+                    'product_name' => $entry['display_name'] ?? $product->name,
+                    'unit' => $product->unit,
+                    'quantity' => $qty,
+                    'unit_price' => (float) $entry['unit_price'],
+                    'line_total' => (float) $entry['line_total'],
+                ]);
+
+                if ($product->stock_qty >= $qty) {
+                    $product->decrement('stock_qty', $qty);
+                }
+            }
+        });
     }
 
     /**

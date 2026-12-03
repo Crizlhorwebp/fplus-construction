@@ -139,7 +139,7 @@
                     </ul>
                 @endif
 
-                <form name="checkout" method="POST" class="checkout woocommerce-checkout" action="{{ route('checkout.store') }}" aria-label="Checkout">
+                <form name="checkout" method="POST" enctype="multipart/form-data" class="checkout woocommerce-checkout" action="{{ route('checkout.store') }}" aria-label="Checkout">
                     @csrf
                     <div class="col2-set" id="customer_details">
                         <div class="col-1">
@@ -185,8 +185,12 @@
                                     </p>
 
                                     <p class="form-row address-field validate-required form-row-first">
-                                        <label for="billing_state">Province <abbr class="required" title="required">*</abbr></label>
-                                        <input type="text" class="input-text" name="billing_state" id="billing_state" value="{{ $defaultState }}" required />
+                                        <label for="billing_state">Panay Island Province <abbr class="required" title="required">*</abbr></label>
+                                        <select name="billing_state" id="billing_state" required>
+                                            @foreach (['Iloilo', 'Capiz', 'Aklan', 'Antique', 'Guimaras'] as $province)
+                                                <option value="{{ $province }}" @selected($defaultState === $province)>{{ $province }}</option>
+                                            @endforeach
+                                        </select>
                                     </p>
 
                                     <p class="form-row address-field validate-required form-row-last">
@@ -260,15 +264,47 @@
                         </table>
 
                         <div id="payment" class="woocommerce-checkout-payment">
+                            @php($selectedMethod = old('payment_method', 'cod'))
                             <ul class="wc_payment_methods payment_methods methods" aria-label="Payment methods" style="list-style:none;padding-left:0;margin-top:0;">
-                                <li class="wc_payment_method payment_method_cod">
-                                    <input id="payment_method_cod" type="radio" class="input-radio" name="payment_method" value="cod" checked="checked" style="width:auto;margin-right:8px;" />
-                                    <label for="payment_method_cod" style="display:inline-block;color:#fff;font-weight:700;">Cash on delivery</label>
-                                    <div class="payment_box payment_method_cod" style="padding:14px 16px;margin-top:10px;">
+                                <li class="wc_payment_method payment_method_cod" style="margin-bottom:12px;">
+                                    <input id="payment_method_cod" type="radio" class="input-radio" name="payment_method" value="cod" @checked($selectedMethod === 'cod') style="width:auto;margin-right:8px;" />
+                                    <label for="payment_method_cod" style="display:inline-block;font-weight:700;">Cash on delivery</label>
+                                    <div id="panel_cod" class="payment_box payment_method_cod" style="padding:14px 16px;margin-top:10px;">
                                         <p style="margin:0;">Pay with cash upon delivery.</p>
                                     </div>
                                 </li>
+
+                                <li class="wc_payment_method payment_method_gcash" style="margin-bottom:12px;">
+                                    <input id="payment_method_gcash" type="radio" class="input-radio" name="payment_method" value="gcash" @checked($selectedMethod === 'gcash') style="width:auto;margin-right:8px;" />
+                                    <label for="payment_method_gcash" style="display:inline-block;font-weight:700;">GCash QR Payment</label>
+                                    <div id="panel_gcash" class="payment_box" style="padding:14px 16px;margin-top:10px;display:none;">
+                                        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                                            <img src="{{ asset('assets/payments/gcash-qr.jpg') }}" alt="GCash Payment QR Code" style="width:112px;height:112px;object-fit:contain;background:#fff;padding:6px;border-radius:8px;border:1px solid var(--gw-border);" />
+                                            <div>
+                                                <p style="margin:0 0 6px 0;font-weight:700;">Scan GCash QR to Pay &#8369;{{ number_format((float) $cartTotal, 2) }}</p>
+                                                <p style="margin:0;font-size:13px;">Upload your GCash transaction screenshot below for yard verification.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="wc_payment_method payment_method_bank" style="margin-bottom:12px;">
+                                    <input id="payment_method_bank" type="radio" class="input-radio" name="payment_method" value="bank_transfer" @checked($selectedMethod === 'bank_transfer') style="width:auto;margin-right:8px;" />
+                                    <label for="payment_method_bank" style="display:inline-block;font-weight:700;">Bank Transfer (BDO Unibank)</label>
+                                    <div id="panel_bank_transfer" class="payment_box" style="padding:14px 16px;margin-top:10px;display:none;">
+                                        <p style="margin:0 0 4px 0;"><strong>Bank:</strong> BDO Unibank — Iloilo Branch</p>
+                                        <p style="margin:0 0 4px 0;"><strong>Account Name:</strong> F+ Construction &amp; Supply</p>
+                                        <p style="margin:0;"><strong>Account Number:</strong> 0012-3456-7890</p>
+                                    </div>
+                                </li>
                             </ul>
+
+                            <div id="payment_proof_wrap" style="margin-top:14px;display:none;">
+                                <label for="payment_proof" style="display:block;font-weight:700;margin-bottom:6px;">
+                                    Upload Payment Receipt / Screenshot <abbr class="required" title="required">*</abbr>
+                                </label>
+                                <input type="file" id="payment_proof" name="payment_proof" accept="image/png,image/jpeg,image/webp" class="input-text" />
+                            </div>
 
                             <div class="form-row place-order" style="margin-top:20px;">
                                 <button type="submit" class="button alt" name="woocommerce_checkout_place_order" id="place_order" value="Place order">
@@ -276,6 +312,28 @@
                                 </button>
                             </div>
                         </div>
+                        <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const radios = document.querySelectorAll('input[name="payment_method"]');
+                            const panels = {
+                                cod: document.getElementById('panel_cod'),
+                                gcash: document.getElementById('panel_gcash'),
+                                bank_transfer: document.getElementById('panel_bank_transfer'),
+                            };
+                            const proofWrap = document.getElementById('payment_proof_wrap');
+                            function syncPaymentPanels() {
+                                const selected = document.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+                                Object.entries(panels).forEach(([k, el]) => {
+                                    if (el) el.style.display = k === selected ? 'block' : 'none';
+                                });
+                                if (proofWrap) {
+                                    proofWrap.style.display = (selected === 'gcash' || selected === 'bank_transfer') ? 'block' : 'none';
+                                }
+                            }
+                            radios.forEach((r) => r.addEventListener('change', syncPaymentPanels));
+                            syncPaymentPanels();
+                        });
+                        </script>
                     </div>
                 </form>
             @endif

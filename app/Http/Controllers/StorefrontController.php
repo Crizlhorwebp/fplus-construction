@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\ServiceInquiry;
 use App\Models\StorefrontOrder;
@@ -14,7 +15,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StorefrontController extends Controller
@@ -51,8 +54,31 @@ class StorefrontController extends Controller
             return redirect()->route('shop.index');
         }
 
+        $search = trim((string) $request->query('search', ''));
+        $products = FplusCatalog::materials();
+
+        $stockBySlug = [];
+        if (Schema::hasTable('products')) {
+            $stockBySlug = Product::pluck('stock_qty', 'slug')->all();
+        }
+
+        $products = array_values(array_filter(array_map(function (array $item) use ($stockBySlug): array {
+            $item['stock_qty'] = $stockBySlug[$item['slug']] ?? null;
+
+            return $item;
+        }, $products), function (array $item) use ($search): bool {
+            if ($search === '') {
+                return true;
+            }
+
+            $haystack = strtolower($item['name'].' '.$item['sku'].' '.$item['category_label'].' '.($item['short_description'] ?? ''));
+
+            return str_contains($haystack, strtolower($search));
+        }));
+
         return view('shop.index', [
-            'products' => FplusCatalog::materials(),
+            'products' => $products,
+            'search' => $search,
         ]);
     }
 
@@ -94,6 +120,24 @@ class StorefrontController extends Controller
                 $qty,
                 (int) $request->query('variation_id', 0)
             );
+
+            return redirect()->route('cart.index');
+        }
+
+        if ($request->boolean('clear_cart')) {
+            FplusCatalog::clearCart();
+
+            return redirect()->route('cart.index');
+        }
+
+        if ($request->filled('update_cart') && is_array($request->query('cart'))) {
+            $quantities = [];
+            foreach ($request->query('cart') as $key => $row) {
+                if (is_array($row) && isset($row['qty'])) {
+                    $quantities[(string) $key] = (int) $row['qty'];
+                }
+            }
+            FplusCatalog::updateCartQuantities($quantities);
 
             return redirect()->route('cart.index');
         }
@@ -170,10 +214,22 @@ class StorefrontController extends Controller
             'billing_phone' => ['required', 'string', 'max:40'],
             'billing_email' => ['required', 'email', 'max:255'],
             'order_comments' => ['nullable', 'string', 'max:2000'],
-            'payment_method' => ['required', 'string', 'max:100'],
+            'payment_method' => ['required', 'string', Rule::in(['cod', 'gcash', 'bank_transfer'])],
+            'payment_proof' => [
+                Rule::requiredIf(fn () => in_array($merged['payment_method'] ?? 'cod', ['gcash', 'bank_transfer'], true)),
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:4096',
+            ],
+        ], [
+            'payment_proof.required_if' => 'Please upload a screenshot or receipt of your GCash / Bank Transfer payment.',
         ])->validate();
 
         $validated['billing_last_name'] ??= '';
+        if ($request->hasFile('payment_proof')) {
+            $validated['payment_proof_path'] = $request->file('payment_proof')->store('payment_proofs', 'public');
+        }
 
         $order = FplusCatalog::addOrder($validated, $cartItems, $request->user()?->id);
         FplusCatalog::clearCart();
@@ -341,6 +397,8 @@ class StorefrontController extends Controller
             'client_phone' => ['required', 'string', 'max:30'],
             'client_email' => ['required', 'email', 'max:255'],
             'project_scope' => ['required', 'string', 'max:150'],
+            'site_location' => ['nullable', 'string', 'max:255'],
+            'floor_area_sqm' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'project_notes' => ['required', 'string', 'max:3000'],
         ]);
 
@@ -353,6 +411,7 @@ class StorefrontController extends Controller
 
         $validated = $validator->validated();
         $record = FplusCatalog::addInquiry($validated, $request->user()?->id);
+        session(['last_inquiry_id' => $record['id']]);
 
         $to = 'jcjamesula@gmail.com';
         $subject = sprintf('Service Inquiry: %s', $validated['project_scope']);
@@ -369,6 +428,7 @@ class StorefrontController extends Controller
                 'message' => 'Dispatch logged! Your request was routed directly to jcjamesula@gmail.com and recorded in your Client Dossier.',
                 'subject' => $subject,
                 'inquiry_id' => $record['id'],
+                'proposal_url' => route('services.workflow.proposal', $record['id']),
                 'mailto_body' => $body,
                 'mailto_url' => 'mailto:'.rawurlencode($to).'?subject='.rawurlencode($subject).'&body='.rawurlencode($body),
             ],
