@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
       btn.disabled = n <= 0;
       const lbl = btn.querySelector('.gw-undo-label');
       if (lbl) {
-        lbl.textContent = n > 0 ? `Undo (${n})` : 'Undo';
+        lbl.textContent = 'Undo';
       }
     });
   }
