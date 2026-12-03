@@ -132,7 +132,7 @@
               <span style="font-family:var(--gw-font-mono);font-size:0.75rem;color:var(--gw-text-dim);">SSL ENCRYPTED</span>
             </div>
 
-            <div id="gw-login-error" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:12px;color:#fca5a5;font-size:0.875rem;margin-bottom:18px;"></div>
+            <div id="gw-login-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;color:#991b1b;font-size:0.875rem;margin-bottom:18px;"></div>
 
             <form id="gw-portal-login-form">
               <div style="display:flex;flex-direction:column;gap:18px;">
@@ -178,7 +178,7 @@
             <span style="font-family:var(--gw-font-mono);font-size:0.75rem;color:var(--gw-emerald);">IMMEDIATE ACTIVATION</span>
           </div>
 
-          <div id="gw-register-error" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:12px;color:#fca5a5;font-size:0.875rem;margin-bottom:18px;"></div>
+          <div id="gw-register-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;color:#991b1b;font-size:0.875rem;margin-bottom:18px;"></div>
 
           <form id="gw-portal-register-form">
             <div class="gw-form-grid">
@@ -233,7 +233,7 @@
             Enter your registered username or email address. We will dispatch a secure credential reset link directly to your inbox.
           </p>
 
-          <div id="gw-reset-info" style="display:none;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:8px;padding:12px;font-size:0.875rem;margin-bottom:18px;"></div>
+          <div id="gw-reset-info" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px;color:#065f46;font-size:0.875rem;margin-bottom:18px;"></div>
 
           <form id="gw-portal-reset-form">
             <div style="display:flex;flex-direction:column;gap:18px;">
@@ -617,10 +617,10 @@
               </table>
             </div>
           @else
-            <div style="text-align:center;padding:48px 24px;background:#0d0f14;border-radius:var(--gw-radius-md);">
-              <i class="fas fa-cubes" style="font-size:2.5rem;color:var(--gw-amber);margin-bottom:14px;opacity:0.8;"></i>
-              <h4 style="font-family:var(--gw-font-display);font-size:1.25rem;color:var(--gw-text);margin:0 0 8px 0;">No Material Requisitions Placed Yet</h4>
-              <p style="color:var(--gw-text-muted);font-size:0.875rem;max-width:440px;margin:0 auto 20px auto;">
+            <div class="gw-portal-empty-state">
+              <div class="gw-portal-empty-icon"><i class="fas fa-cubes"></i></div>
+              <h4>No Material Requisitions Placed Yet</h4>
+              <p>
                 Order ASTM-grade Portland cement, washed river sand, or 3/4 crushed gravel for prompt Dumangas &amp; Iloilo delivery.
               </p>
               <a href="{{ $shopUrl }}" class="gw-btn-amber" style="display:inline-flex;">
@@ -694,10 +694,10 @@
               @endforeach
             </div>
           @else
-            <div style="text-align:center;padding:48px 24px;background:#0d0f14;border-radius:var(--gw-radius-md);">
-              <i class="fas fa-hard-hat" style="font-size:2.5rem;color:var(--gw-amber);margin-bottom:14px;opacity:0.8;"></i>
-              <h4 style="font-family:var(--gw-font-display);font-size:1.25rem;color:var(--gw-text);margin:0 0 8px 0;">No Service Quotes Submitted</h4>
-              <p style="color:var(--gw-text-muted);font-size:0.875rem;max-width:440px;margin:0 auto 20px auto;">
+            <div class="gw-portal-empty-state">
+              <div class="gw-portal-empty-icon"><i class="fas fa-drafting-compass"></i></div>
+              <h4>No Service Quotes Submitted</h4>
+              <p>
                 Submit a project scope for Residential, Commercial, Renovation, Architectural/Civil works, or Project Management.
               </p>
               <a href="{{ $homeUrl }}#dispatch" class="gw-btn-amber" style="display:inline-flex;">
