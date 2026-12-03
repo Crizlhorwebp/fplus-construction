@@ -118,12 +118,14 @@
                                     <div id="gw-var-desc" style="color:var(--gw-text-muted);font-size:14px;line-height:1.65;white-space:pre-line;">{{ $firstVar['description'] }}</div>
                                 </div>
 
-                                <div class="woocommerce-variation-add-to-cart variations_button" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-                                    <div class="quantity">
-                                        <label class="screen-reader-text" for="qty-single">Quantity</label>
-                                        <input type="number" id="qty-single" class="input-text qty text" name="quantity" value="1" min="1" step="1" />
-                                    </div>
-                                    <button type="submit" class="single_add_to_cart_button button alt">Add to cart</button>
+                                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                                    <a href="{{ route('services.index') }}#services-inquiry" class="gw-btn-amber" style="padding:12px 22px;font-size:14px;">
+                                        <i class="fas fa-file-signature" aria-hidden="true"></i>
+                                        <span>Request Service Proposal &amp; BOQ &rarr;</span>
+                                    </a>
+                                    <span style="font-family:var(--gw-font-mono);font-size:11.5px;color:var(--gw-text-muted);">
+                                        Services require site inspection, permits &amp; milestone contract (not cart checkout).
+                                    </span>
                                 </div>
                             </div>
                         </form>

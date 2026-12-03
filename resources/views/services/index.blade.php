@@ -110,9 +110,6 @@
                   <span>Request Quote</span>
                   <i class="fas fa-arrow-down" aria-hidden="true"></i>
                 </a>
-                <a href="{{ $serviceUrl }}" class="gw-card-action" style="color:var(--gw-text-muted) !important;" title="View Residential Tier Details in Store">
-                  <span>Store Tier &rarr;</span>
-                </a>
               </div>
             </div>
           </div>
@@ -157,9 +154,6 @@
                 <a href="#services-inquiry" class="gw-btn-amber gw-service-quote-trigger" data-service-name="Commercial Building (COM-CONST)" style="padding:8px 16px;font-size:12.5px;">
                   <span>Request Quote</span>
                   <i class="fas fa-arrow-down" aria-hidden="true"></i>
-                </a>
-                <a href="{{ $serviceUrl }}" class="gw-card-action" style="color:var(--gw-text-muted) !important;">
-                  <span>Store Tier &rarr;</span>
                 </a>
               </div>
             </div>
@@ -418,6 +412,17 @@
                   <option value="Project Management">Project Management &amp; QA/QC (₱40,000+ Tier)</option>
                   <option value="Bulk Cement, Sand & Gravel Supply">Bulk Construction Supply &amp; Aggregates</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="gw-form-row">
+              <div>
+                <label for="gw-svc-site-location" class="gw-field-label">Site Location (Municipality / Barangay)</label>
+                <input type="text" id="gw-svc-site-location" name="site_location" class="gw-input" placeholder="e.g. Brgy. Ermita, Dumangas, Iloilo" />
+              </div>
+              <div>
+                <label for="gw-svc-floor-area" class="gw-field-label">Estimated Floor Area (sq.m)</label>
+                <input type="number" id="gw-svc-floor-area" name="floor_area_sqm" min="1" class="gw-input" placeholder="e.g. 120" />
               </div>
             </div>
 

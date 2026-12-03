@@ -79,9 +79,6 @@
                 <span>Request Quote</span>
                 <i class="fas fa-arrow-down" aria-hidden="true"></i>
               </a>
-              <a href="{{ $serviceUrl }}" class="gw-card-action" style="color:var(--gw-text-muted) !important;" title="View Residential Service Tier Details">
-                <span>Tier Details &rarr;</span>
-              </a>
             </div>
           </div>
         </div>
@@ -115,9 +112,6 @@
               <a href="#dispatch" class="gw-card-action gw-service-quote-trigger" data-service-name="Commercial Building (COM-CONST)">
                 <span>Request Quote</span>
                 <i class="fas fa-arrow-down" aria-hidden="true"></i>
-              </a>
-              <a href="{{ $serviceUrl }}" class="gw-card-action" style="color:var(--gw-text-muted) !important;">
-                <span>Tier Details &rarr;</span>
               </a>
             </div>
           </div>

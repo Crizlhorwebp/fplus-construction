@@ -82,7 +82,10 @@
                 @endforeach
 
                 <tr>
-                    <td colspan="6" class="actions">
+                    <td colspan="6" class="actions" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <a href="{{ route('cart.index', ['clear_cart' => 1]) }}" class="button" style="background:transparent;border:1px solid var(--gw-border);color:var(--gw-text-muted);">
+                            Clear Cart
+                        </a>
                         <button type="submit" class="button" name="update_cart" value="Update cart">Update cart</button>
                     </td>
                 </tr>

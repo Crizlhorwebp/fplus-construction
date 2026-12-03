@@ -41,7 +41,7 @@
 
     <div class="gw-container" style="margin-top:28px;">
         <!-- Filter Bar -->
-        <div class="gw-filter-bar">
+        <div class="gw-filter-bar" style="gap:14px;flex-wrap:wrap;">
             <div class="gw-filter-pills" role="tablist" aria-label="Filter Construction Supplies">
                 <button type="button" class="gw-filter-btn is-active" data-filter="all">All Materials ({{ count($products) }})</button>
                 <button type="button" class="gw-filter-btn" data-filter="cement">Portland Cement</button>
@@ -49,10 +49,21 @@
                 <button type="button" class="gw-filter-btn" data-filter="gravel">Crushed Gravel</button>
                 <button type="button" class="gw-filter-btn" data-filter="steel">Steel Rebar</button>
             </div>
-            <div style="font-family:var(--gw-font-mono);font-size:12px;color:var(--gw-text-muted);">
-                <i class="fas fa-truck-fast" style="color:var(--gw-amber);margin-right:6px;"></i>
-                Same-Day Dump Truck &amp; Pallet Dispatch Across Iloilo
-            </div>
+
+            <form action="{{ $shopUrl }}" method="GET" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search ?? '' }}"
+                    placeholder="Search SKU or material..."
+                    class="input-text"
+                    style="min-width:200px;padding:7px 12px;font-size:13px;"
+                />
+                <button type="submit" class="gw-btn-amber" style="padding:7px 14px;font-size:12px;">Search</button>
+                @if (! empty($search))
+                    <a href="{{ $shopUrl }}" class="gw-btn-ghost" style="padding:7px 12px;font-size:12px;">Reset</a>
+                @endif
+            </form>
         </div>
 
         <!-- Product Grid -->
@@ -78,10 +89,13 @@
 
                 <article class="gw-product-card" data-category="{{ $prod['category'] }}">
                     <a href="{{ $pLink }}" class="gw-product-thumb" aria-label="{{ $pName }}">
-                        @if ($pInStock)
-                            <span class="gw-stock-pill"><span class="gw-pulse-dot"></span> IN STOCK</span>
-                        @else
+                        @php($stockQty = $prod['stock_qty'] ?? null)
+                        @if (! $pInStock || ($stockQty !== null && $stockQty <= 0))
                             <span class="gw-stock-pill" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.15);color:#f87171;">OUT OF STOCK</span>
+                        @elseif ($stockQty !== null && $stockQty <= 25)
+                            <span class="gw-stock-pill" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.18);color:#fbbf24;">LOW STOCK ({{ $stockQty }})</span>
+                        @else
+                            <span class="gw-stock-pill"><span class="gw-pulse-dot"></span> IN STOCK @if ($stockQty !== null)({{ $stockQty }})@endif</span>
                         @endif
 
                         @if ($pOnSale)

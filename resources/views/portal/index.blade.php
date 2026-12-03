@@ -501,6 +501,8 @@
                     </label>
                     <textarea class="gw-form-textarea gw-inquiry-admin-notes" rows="2" placeholder="e.g. Estimated BOQ: ₱450,000. Site ocular inspection scheduled for Thursday 9:00 AM with Project Engineer.">{{ $inq['admin_notes'] }}</textarea>
                   </div>
+
+                  @include('portal.partials.inquiry-workflow', ['inq' => $inq, 'isAdminView' => true])
                 </div>
               @endforeach
             </div>
@@ -690,6 +692,8 @@
                       <i class="fas fa-clock" style="color:var(--gw-amber);"></i> Under technical review by F+ Construction engineering staff.
                     </div>
                   @endif
+
+                  @include('portal.partials.inquiry-workflow', ['inq' => $inq, 'isAdminView' => false])
                 </div>
               @endforeach
             </div>
