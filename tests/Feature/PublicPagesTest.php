@@ -352,4 +352,75 @@ class PublicPagesTest extends TestCase
         ])->assertStatus(200)->assertJsonPath('success', true);
         $this->assertDatabaseMissing('service_inquiries', ['id' => 114]);
     }
+
+    public function test_portal_admin_undo_actions_restore_deleted_and_updated_records(): void
+    {
+        $this->seed(GwapoStorefrontSeeder::class);
+
+        $client = User::factory()->client()->create();
+        $this->actingAs($client)
+            ->postJson('/ajax/gwapo', [
+                'action' => 'gwapo_portal_undo_action',
+                'undo_type' => 'product',
+            ])
+            ->assertStatus(403)
+            ->assertJsonPath('success', false);
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        // Product: update then delete, then undo delete & undo update
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_update_product',
+            'product_id' => 56,
+            'regular_price' => '299.00',
+            'sale_price' => '',
+            'stock_status' => 'outofstock',
+        ])->assertStatus(200)->assertJsonPath('data.undo_count', 1);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_product',
+            'product_id' => 56,
+        ])->assertStatus(200)->assertJsonPath('data.undo_count', 2);
+        $this->assertDatabaseMissing('storefront_products', ['id' => 56]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_undo_action',
+            'undo_type' => 'product',
+        ])->assertStatus(200)->assertJsonPath('success', true)->assertJsonPath('data.undo_count', 1);
+        $this->assertDatabaseHas('storefront_products', ['id' => 56, 'regular_price' => 299.00]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_undo_action',
+            'undo_type' => 'product',
+        ])->assertStatus(200)->assertJsonPath('success', true)->assertJsonPath('data.undo_count', 0);
+        $this->assertDatabaseHas('storefront_products', ['id' => 56, 'regular_price' => 250.00, 'in_stock' => true]);
+
+        // Order: delete order #104 (with 2 items) then undo
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_order',
+            'order_id' => 104,
+        ])->assertStatus(200)->assertJsonPath('data.undo_count', 1);
+        $this->assertDatabaseMissing('storefront_orders', ['id' => 104]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_undo_action',
+            'undo_type' => 'order',
+        ])->assertStatus(200)->assertJsonPath('success', true)->assertJsonPath('data.undo_count', 0);
+        $this->assertDatabaseHas('storefront_orders', ['id' => 104, 'total_amount' => 9250.00]);
+        $this->assertDatabaseHas('storefront_order_items', ['order_id' => 104, 'product_id' => 56]);
+
+        // Inquiry: delete #114 then undo
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_delete_inquiry',
+            'inquiry_id' => 114,
+        ])->assertStatus(200)->assertJsonPath('data.undo_count', 1);
+        $this->assertDatabaseMissing('service_inquiries', ['id' => 114]);
+
+        $this->postJson('/ajax/gwapo', [
+            'action' => 'gwapo_portal_undo_action',
+            'undo_type' => 'inquiry',
+        ])->assertStatus(200)->assertJsonPath('success', true)->assertJsonPath('data.undo_count', 0);
+        $this->assertDatabaseHas('service_inquiries', ['id' => 114, 'client_name' => 'Jed Dela Huevo']);
+    }
 }
