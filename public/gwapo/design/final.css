@@ -413,3 +413,10 @@ body:has(.gw-quick-checkout-bar.is-active) .gw-toast{bottom:84px!important}
 .gw-btn-sm-danger{background:#fee2e2!important;border-color:#fca5a5!important;color:#b91c1c!important}
 .gw-btn-sm-danger :is(i,span){color:inherit!important}
 .gw-btn-sm-danger:hover{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+.gw-portal-section .gw-btn-sm{min-height:36px!important;padding:0 14px!important;line-height:1!important;white-space:nowrap!important;flex-shrink:0!important;justify-content:center!important;box-sizing:border-box!important}
+.gw-inquiry-admin-card .gw-inquiry-meta-bar>div:last-child{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
+.gw-inquiry-admin-card .gw-inquiry-status-select{width:auto!important;min-width:175px!important;height:36px!important;padding:0 32px 0 12px!important;flex-shrink:0!important;box-sizing:border-box!important}
+.gw-admin-undo-btn[disabled]{opacity:.45!important;cursor:not-allowed!important;pointer-events:none!important}
+.gw-portal-toast-undo{margin-left:8px;padding:5px 12px;border-radius:999px;background:#fff;color:#111!important;border:0;font-family:var(--gw-font-mono);font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.gw-portal-toast-undo:hover{background:#e5e7eb}
+@media(max-width:680px){.gw-inquiry-admin-card .gw-inquiry-meta-bar>div:last-child{flex-wrap:wrap!important;width:100%!important}}

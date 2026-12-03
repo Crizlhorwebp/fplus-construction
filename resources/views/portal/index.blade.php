@@ -294,9 +294,14 @@
               <h3 class="gw-portal-card-title"><i class="fas fa-cubes"></i> Construction Materials Catalog</h3>
               <p style="color:var(--gw-text-muted);font-size:0.8125rem;margin:4px 0 0 0;">Update regular prices, sales pricing, and live inventory availability in real-time.</p>
             </div>
-            <button type="button" class="gw-btn-sm gw-btn-sm-amber" id="gw-open-add-product-btn">
-              <i class="fas fa-plus"></i> Add New Material
-            </button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="gw-btn-sm gw-btn-sm-ghost gw-admin-undo-btn" data-undo-type="product" data-undo-tab="admin-inventory" @disabled(($undoCounts['product'] ?? 0) === 0)>
+                <i class="fas fa-undo"></i> <span class="gw-undo-label">{{ ($undoCounts['product'] ?? 0) > 0 ? 'Undo ('.($undoCounts['product']).')' : 'Undo' }}</span>
+              </button>
+              <button type="button" class="gw-btn-sm gw-btn-sm-amber" id="gw-open-add-product-btn">
+                <i class="fas fa-plus"></i> Add New Material
+              </button>
+            </div>
           </div>
 
           <div class="gw-table-responsive">
@@ -370,6 +375,9 @@
               <h3 class="gw-portal-card-title"><i class="fas fa-shipping-fast"></i> Material Requisition Hauls</h3>
               <p style="color:var(--gw-text-muted);font-size:0.8125rem;margin:4px 0 0 0;">Verify payments, coordinate truck dispatch, and update client haul statuses.</p>
             </div>
+            <button type="button" class="gw-btn-sm gw-btn-sm-ghost gw-admin-undo-btn" data-undo-type="order" data-undo-tab="admin-orders" @disabled(($undoCounts['order'] ?? 0) === 0)>
+              <i class="fas fa-undo"></i> <span class="gw-undo-label">{{ ($undoCounts['order'] ?? 0) > 0 ? 'Undo ('.($undoCounts['order']).')' : 'Undo' }}</span>
+            </button>
           </div>
 
           <div class="gw-table-responsive">
@@ -445,6 +453,9 @@
               <h3 class="gw-portal-card-title"><i class="fas fa-hard-hat"></i> Construction Service Inquiries</h3>
               <p style="color:var(--gw-text-muted);font-size:0.8125rem;margin:4px 0 0 0;">Inspect architectural quote requests across the 5 divisions and transmit engineer responses.</p>
             </div>
+            <button type="button" class="gw-btn-sm gw-btn-sm-ghost gw-admin-undo-btn" data-undo-type="inquiry" data-undo-tab="admin-quotes" @disabled(($undoCounts['inquiry'] ?? 0) === 0)>
+              <i class="fas fa-undo"></i> <span class="gw-undo-label">{{ ($undoCounts['inquiry'] ?? 0) > 0 ? 'Undo ('.($undoCounts['inquiry']).')' : 'Undo' }}</span>
+            </button>
           </div>
 
           @if (! empty($adminInquiries))
@@ -457,8 +468,8 @@
                       <span style="color:var(--gw-text-dim);">·</span>
                       <span style="font-family:var(--gw-font-mono);font-size:0.75rem;color:var(--gw-text-dim);">REF: #INQ-{{ $inq['id'] }} ({{ $inq['date'] }})</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:12px;">
-                      <select class="gw-form-select gw-inquiry-status-select" style="padding:6px 12px;font-size:0.8125rem;min-width:180px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                      <select class="gw-form-select gw-inquiry-status-select" style="padding:6px 12px;font-size:0.8125rem;min-width:175px;">
                         <option value="Pending Review" @selected($inq['status'] === 'Pending Review')>Pending Review</option>
                         <option value="In Estimation" @selected($inq['status'] === 'In Estimation')>In Estimation</option>
                         <option value="Approved / Scheduled" @selected($inq['status'] === 'Approved / Scheduled')>Approved / Scheduled</option>

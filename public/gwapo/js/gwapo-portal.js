@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 1. Toast Notification Utility
   let portalToastTimer = null;
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false, undoType = null) {
     let toast = document.getElementById('gw-portal-toast');
     if (!toast) {
       toast = document.createElement('div');
@@ -27,13 +27,83 @@ document.addEventListener('DOMContentLoaded', function() {
       document.body.appendChild(toast);
     }
     toast.style.borderColor = isError ? '#ef4444' : 'var(--gw-amber, #f59e0b)';
-    toast.innerHTML = `<i class="${isError ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'}" style="color:${isError ? '#ef4444' : 'var(--gw-amber, #f59e0b)'}"></i> <span>${message}</span>`;
+    const undoBtnHtml = (!isError && undoType)
+      ? `<button type="button" class="gw-portal-toast-undo" data-undo-type="${undoType}"><i class="fas fa-undo"></i> Undo</button>`
+      : '';
+    toast.innerHTML = `<i class="${isError ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'}" style="color:${isError ? '#ef4444' : 'var(--gw-amber, #f59e0b)'}"></i> <span>${message}</span>${undoBtnHtml}`;
     toast.classList.add('is-show');
+
+    if (undoBtnHtml) {
+      const toastUndoBtn = toast.querySelector('.gw-portal-toast-undo');
+      if (toastUndoBtn) {
+        toastUndoBtn.addEventListener('click', function() {
+          performAdminUndo(undoType, toastUndoBtn);
+        });
+      }
+    }
 
     if (portalToastTimer) clearTimeout(portalToastTimer);
     portalToastTimer = setTimeout(() => {
       toast.classList.remove('is-show');
-    }, 4500);
+    }, 5500);
+  }
+
+  function updateUndoButton(undoType, count) {
+    document.querySelectorAll(`.gw-admin-undo-btn[data-undo-type="${undoType}"]`).forEach(btn => {
+      const n = parseInt(count || 0, 10) || 0;
+      btn.disabled = n <= 0;
+      const lbl = btn.querySelector('.gw-undo-label');
+      if (lbl) {
+        lbl.textContent = n > 0 ? `Undo (${n})` : 'Undo';
+      }
+    });
+  }
+
+  function performAdminUndo(undoType, triggerBtn) {
+    if (!undoType) return;
+    const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Undoing...';
+    }
+
+    const formData = new FormData();
+    formData.append('action', 'gwapo_portal_undo_action');
+    formData.append('nonce', nonce);
+    formData.append('undo_type', undoType);
+
+    fetch(ajaxUrl, {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.data) {
+        updateUndoButton(undoType, data.data.undo_count);
+        showToast(data.data.message || 'Last action reverted.');
+        const url = new URL(window.location);
+        if (data.data.tab) {
+          url.searchParams.set('tab', data.data.tab);
+        }
+        window.history.replaceState({}, '', url);
+        setTimeout(() => {
+          window.location.href = url.toString();
+        }, 600);
+      } else {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = origHtml;
+        }
+        showToast((data.data && data.data.message) || 'Nothing to undo.', true);
+      }
+    })
+    .catch(() => {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = origHtml;
+      }
+      showToast('Server error while undoing action.', true);
+    });
   }
 
   function decrementMetric(metricId) {
@@ -438,7 +508,10 @@ document.addEventListener('DOMContentLoaded', function() {
         this.disabled = false;
         this.innerHTML = originalText;
         if (data.success) {
-          showToast(data.data.message || `Material #${productId} inventory updated.`);
+          if (typeof data.data.undo_count !== 'undefined') {
+            updateUndoButton('product', data.data.undo_count);
+          }
+          showToast(data.data.message || `Material #${productId} inventory updated.`, false, 'product');
           const stockLabel = row.querySelector('.gw-stock-label');
           if (stockLabel) {
             stockLabel.textContent = (stockStatus === 'instock') ? 'IN STOCK' : 'OUT OF STOCK';
@@ -549,7 +622,10 @@ document.addEventListener('DOMContentLoaded', function() {
         this.disabled = false;
         this.innerHTML = originalText;
         if (data.success) {
-          showToast(data.data.message || `Order #${orderId} marked as ${newStatus}.`);
+          if (typeof data.data.undo_count !== 'undefined') {
+            updateUndoButton('order', data.data.undo_count);
+          }
+          showToast(data.data.message || `Order #${orderId} marked as ${newStatus}.`, false, 'order');
         } else {
           showToast(data.data.message || 'Could not update order status.', true);
         }
@@ -596,7 +672,10 @@ document.addEventListener('DOMContentLoaded', function() {
         this.disabled = false;
         this.innerHTML = originalText;
         if (data.success) {
-          showToast(data.data.message || `Inquiry #${inquiryId} updated.`);
+          if (typeof data.data.undo_count !== 'undefined') {
+            updateUndoButton('inquiry', data.data.undo_count);
+          }
+          showToast(data.data.message || `Inquiry #${inquiryId} updated.`, false, 'inquiry');
         } else {
           showToast(data.data.message || 'Failed to update quote inquiry.', true);
         }
@@ -638,7 +717,10 @@ document.addEventListener('DOMContentLoaded', function() {
           if (data.success) {
             if (container) container.remove();
             decrementMetric(config.metricId);
-            showToast((data.data && data.data.message) || config.fallbackSuccess(recordId));
+            if (data.data && typeof data.data.undo_count !== 'undefined') {
+              updateUndoButton(config.undoType, data.data.undo_count);
+            }
+            showToast((data.data && data.data.message) || config.fallbackSuccess(recordId), false, config.undoType);
           } else {
             this.disabled = false;
             this.innerHTML = originalText;
@@ -659,6 +741,7 @@ document.addEventListener('DOMContentLoaded', function() {
     idAttr: 'data-product-id',
     paramName: 'product_id',
     action: 'gwapo_portal_delete_product',
+    undoType: 'product',
     metricId: 'gw-metric-products',
     confirmText: (btn, id) => `Remove "${btn.getAttribute('data-product-name') || 'Material #' + id}" from catalog?`,
     fallbackSuccess: (id) => `Material #${id} removed from catalog.`,
@@ -669,6 +752,7 @@ document.addEventListener('DOMContentLoaded', function() {
     idAttr: 'data-order-id',
     paramName: 'order_id',
     action: 'gwapo_portal_delete_order',
+    undoType: 'order',
     metricId: 'gw-metric-orders',
     confirmText: (_btn, id) => `Remove Order #${id} permanently from records?`,
     fallbackSuccess: (id) => `Order #${id} removed from records.`,
@@ -679,9 +763,18 @@ document.addEventListener('DOMContentLoaded', function() {
     idAttr: 'data-inquiry-id',
     paramName: 'inquiry_id',
     action: 'gwapo_portal_delete_inquiry',
+    undoType: 'inquiry',
     metricId: 'gw-metric-inquiries',
     confirmText: (_btn, id) => `Remove Inquiry #INQ-${id} permanently from records?`,
     fallbackSuccess: (id) => `Inquiry #INQ-${id} removed from records.`,
+  });
+
+  document.querySelectorAll('.gw-admin-undo-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (this.disabled) return;
+      performAdminUndo(this.getAttribute('data-undo-type'), this);
+    });
   });
 
 });
